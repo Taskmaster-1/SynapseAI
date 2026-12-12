@@ -1,86 +1,150 @@
-# SynapseAI
+<h1 align="center">
+  <img src="apps/web/app/icon.svg" width="34" height="34" alt="" align="absmiddle">
+  SynapseAI
+</h1>
 
-**An open-source agent that does real work in your tools — and can't be talked into doing the wrong thing.**
+<p align="center">
+  <strong>An AI agent that asks before it acts.</strong><br>
+  Open source and self-hosted. Works with Gmail, Calendar, Slack, GitHub, Linear and MCP.
+</p>
 
-SynapseAI works in the services you already use (Gmail, Google Calendar, Drive, Sheets, Contacts, Slack, GitHub and Linear built in; Notion, Jira, Sentry, or any [MCP](https://modelcontextprotocol.io) server), takes multi-step actions on your behalf, and asks before anything that writes, sends or deletes. It doesn't wait to be asked: automations start work on a schedule, when an email arrives, or when another app calls a webhook. Approvals are enforced in code, not in the prompt; once the agent has read untrusted content such as an email or a web page, every outward action needs your sign-off. Self-host it with one command, bring your own model keys, and see exactly what it did and what it cost.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#features">Features</a> ·
+  <a href="docs/api.md">API</a>
+</p>
 
-![A task waiting for approval: the agent drafted an email and shows it as an editable card, with the activity timeline on the right](docs/screenshots/task.png)
+<picture>
+  <source media="(max-width: 540px)" srcset="docs/screenshots/landing-mobile.webp">
+  <img width="100%" src="docs/screenshots/landing.webp" alt="Synapse landing page with a sample Gmail reply ready to edit or approve, and tabs for Calendar and Slack">
+</picture>
 
-> v2 is a ground-up rewrite. The v1 FastAPI app is in git history (`main` before the v2 merge).
+> Check whether I’m free at 3 pm tomorrow and draft a reply to Sam.
 
-## Why another agent?
-
-Agent products that act in your tools share three problems: approvals that live in the prompt (so a malicious email can talk the agent out of them), runs that vanish when a server restarts, and bills you can't predict. SynapseAI is built around fixing those:
-
-| | |
-|---|---|
-| **Policy in code** | Every tool declares an effect — `read`, `write`, `send`, `destructive`. A rule engine decides allow / ask / block per tool and per argument (e.g. *"email to @mycompany.com: allow; anyone else: ask"*). The model never sees or edits the policy. |
-| **Taint tracking (Rule of Two)** | When a run reads untrusted content — an email body, a web page, an MCP result — it is marked tainted, and from then on no write or send is auto-approved, whatever the rules say. And a read never widens the write: a recipient, site or channel that first showed up in that content is named on the approval card, and no plan or learned rule can wave it through. Prompt injection can still mislead the model, but it can't act without you. |
-| **Approvals you can edit** | Approval cards show the full payload. Edit the email before it goes, deny with a reason the agent sees, or approve from the inbox later — paused runs live in Postgres, not in a process. |
-| **Durable runs** | Runs are leased to workers and checkpointed at every step. Restart a server mid-run and another worker picks it up; side-effecting calls interrupted mid-flight are reported as *unknown*, never silently retried. |
-| **Works when you're not looking** | Automations fire on a schedule, on new email, or on a webhook from GitHub, Linear, Stripe or anything else. Each event becomes its own task, starts tainted, and lands in your inbox only when it needs a signature. |
-| **Steer while it works** | Send a message while the agent is busy and it reads it at the next step. Send one while it's waiting for approval and the pending action is dropped in favour of your new instruction. |
-| **Predictable cost** | Per-run and per-day budgets enforced before every model call, a fallback chain across providers, prompt-cache-friendly history, and cost on every run, priced from a daily-synced catalog of 300+ models. |
-| **Yours** | MIT, self-hosted, one Postgres. Any model: Anthropic, OpenAI, Google, Vercel AI Gateway, or anything OpenAI-compatible (Ollama, vLLM). Users can bring their own keys. |
-
-## Features
-
-- Chat with live streaming (reasoning, tool calls, results) that resumes after reconnects
-- Built-in Gmail and Google Calendar: search, read threads, open attachments (PDFs read, photos seen), draft, reply in-thread, label and archive, find free time, book and move meetings, answer invitations ([setup](docs/google.md))
-- Built-in Google Drive and Contacts: search Drive and read Docs, Sheets, Slides and PDFs, create Google Docs (with approval), and look people up by name so "email Sam" just works
-- Built-in Google Sheets: read any sheet by link, add rows, update cells and create spreadsheets, each write shown as a table on the approval card ("save the invoice from that email and add its total to my Expenses sheet")
-- Automations triggered by a cron schedule, new Gmail messages matching a search, or a secret webhook URL
-- Reminders and follow-ups from chat: "remind me Friday at 9 to send the report" notifies you by push, Slack or email at that time; "in 3 days, check whether Sam replied and nudge him if not" brings the agent back to the same conversation, with its context, to do it. One-off or repeating, in your time zone, listed (and cancellable) under Automations. Scheduling from a task that read an email or web page always asks first, so outside content can't plant a scheduled instruction ([how it works](docs/api.md#scheduled-from-chat))
-- An app directory of 41 remote MCP servers that connect in one click (Notion, Jira and Confluence, Asana, Stripe, Intercom, Granola, Supabase, Sentry and more), each with starter asks; sign-in happens on the app's own site and its tools fall under your approval rules
-- Any other MCP server over Streamable HTTP, with OAuth 2.1 + PKCE or a bearer token
-- Approval inbox, editable approvals, deny-with-reason, cancel now / after this step
-- Approve a plan, not every step: the agent proposes the exact actions it will take, you untick what you don't want, and the kept actions run without asking again (even after the task read outside content, because you saw each one, unless a step names a recipient that first appeared in that content)
-- Several pending actions from one step can be ticked and signed off together
-- Approvals that learn: after you approve the same kind of action unchanged a few times, Synapse offers a visible, removable rule ("emails where every address is @acme.com"). Tasks that read outside content still ask
-- Approve from your phone: install Synapse as an app and get push notifications with Approve and Deny buttons (the undo window still applies), or opt in to email alerts ([setup](docs/notifications.md))
-- Approve from Slack: approvals arrive as a DM with Approve and Deny buttons, and the message updates wherever you decide ([setup](docs/slack.md))
-- Built-in Slack tools that act as you: search messages, read channels and threads, find people, and post in a channel, a DM or a thread. Posting asks for approval by default, and a channel that only showed up in a message the agent read is flagged as new ([setup](docs/slack.md))
-- Built-in GitHub tools that act as you: search issues and pull requests, read a PR with its changed files, reviews and checks, see what's waiting on your review, read code, and comment, open, close, label or assign issues with approval. A repository that only showed up in something the agent read is flagged as new ([setup](docs/github.md))
-- Built-in Linear tools that act as you: search and read issues, see what's assigned to you, file issues, move, reassign and relabel them, and comment. Every change asks for approval by default, with the new issue or comment shown as it will appear, and a team or issue that only showed up in content the agent read is flagged as new ([setup](docs/linear.md))
-- Undo window: approved sends and deletes wait a few seconds (default 10, configurable) with an Undo button
-- Team workspaces: one set of rules for everyone in the team (the strictest answer wins, a team block can't be overridden), risky actions routed to an admin for sign-off, invite links, and a CSV audit export. Tasks, connections and memory stay personal ([how it works](docs/teams.md))
-- Skills in the open Agent Skills format: six built in (inbox triage, meeting prep, follow-ups, weekly calendar review, polite declines, status updates), plus your own, written on the Skills page, imported as a `SKILL.md`, or saved from a chat. The agent sees one line per skill and loads the rest only when a task needs it; every use is recorded with the skill's version. Skills are instructions, never permissions ([how they work](docs/skills.md))
-- Approvals that don't wait forever: one reminder, escalation to team admins, then expiry as an ordinary deny the agent sees. Optional two-person sign-off for irreversible actions (and sends): two different people, any deny ends it
-- Plain-language risk facts on every approval, in the app and in push, Slack and email ("Sends to 2 people outside acme.com", "Can't be undone", "After reading outside content")
-- Attach any file in chat (photos, videos, PDFs, documents; up to 25 MB each) with the paperclip, drag and drop, or paste. The agent reads text files and PDFs, looks at photos (PNG, JPEG, GIF, WebP up to 5 MB; text in a photo is treated as untrusted, like an email), and can attach any of your files to an email; the approval card shows exactly which files go out
-- Exact numbers: the agent runs JavaScript in a QuickJS WebAssembly sandbox (`run_code`: no network, no disk, 5 s and 64 MB limits, fresh each call) for totals, averages, date math and reshaping data, instead of doing arithmetic in its head. It can read your attached CSV, JSON, text and PDF files and save a result file you can open or have it attach to an email
-- Knowledge base: upload docs, hybrid full-text + vector search (pgvector, reciprocal rank fusion)
-- Memory you can read and edit; the agent can add notes, but not from a tainted run without asking
-- Web search (Tavily, Brave or Exa) and SSRF-guarded web fetch
-- Activity log: every run, tool call, decision, who decided, tokens and cost
-- Context management: tool outputs capped at ingest, old outputs cleared, then handover summaries
-- Eval harness with prompt-injection scenarios and pass^k reliability scoring
+Synapse checks Google Calendar, finds the Gmail thread and writes a draft. Review the recipient and message, edit the reply or send it back with instructions. If you close the tab, the draft waits in your inbox for approval.
 
 ## Quick start
 
-### Local (no Docker, embedded Postgres)
+### Try it locally
 
-Requires [Bun](https://bun.sh) 1.3+.
+With [Bun](https://bun.sh) 1.3 or later, you can explore the demo without Docker, a model key or connected accounts.
 
 ```sh
-git clone https://github.com/Taskmaster-1/SynapseAI && cd SynapseAI
-bun install
-cp .env.example .env          # add ANTHROPIC_API_KEY or AI_GATEWAY_API_KEY (or another provider)
-bun run dev                   # API on :8787, web on :3000
+git clone https://github.com/Taskmaster-1/SynapseAI
+cd SynapseAI
+bun install --frozen-lockfile
+bun run seed    # Optional sample account for local use only
+bun run dev
 ```
 
-Open http://localhost:3000 and create an account. To explore the UI without a model key, stop the server and run `bun run seed` first: it creates `demo@synapse.local` / `synapse-demo-password` with example tasks, a pending approval, an automation and more. With no `DATABASE_URL`, data lives in `.data/` using [PGlite](https://pglite.dev) (Postgres in WebAssembly) — fine for trying it out, single process only.
+- **Try the landing page** at [localhost:3000/welcome](http://localhost:3000/welcome). Switch between Gmail, Calendar and Slack, edit a sample, then approve and replay it. The demo runs in your browser and sends nothing.
+- **Explore the workspace** by [signing in](http://localhost:3000/sign-in) with `demo@synapse.local` and `synapse-demo-password` after seeding. Open **Inbox** to inspect a pending email or **Activity** to see a completed run.
+- **Run your own tasks** with a [new account](http://localhost:3000/sign-up). Add a provider key under **Settings → Models & keys** and connect your tools under **Connections**.
 
-### Docker Compose (Postgres + pgvector)
+The web app runs on port 3000 and proxies the API on port 8787. The local database uses [PGlite](https://pglite.dev) in `apps/server/.data/`. Stop the server before seeding an existing installation.
+
+> [!TIP]
+> Local development works without an `.env` file. If you copy the template, remove empty entries for `DATABASE_URL` and `SYNAPSE_SECRET` to use the local defaults.
+
+<details>
+<summary><strong>Self-host with Docker Compose and Postgres</strong></summary>
+
+From the cloned repository, copy the configuration template and generate a secret.
 
 ```sh
-cp .env.example .env          # set SYNAPSE_SECRET (openssl rand -base64 32) and a model key
+cp .env.example .env
+openssl rand -base64 32
+```
+
+Set `SYNAPSE_SECRET` in `.env` to the generated value. Add a model key such as `ANTHROPIC_API_KEY` or `AI_GATEWAY_API_KEY`. Set `PUBLIC_URL` to the address people will use if you serve the app outside localhost.
+
+```sh
 docker compose up -d
 ```
 
-### Scaling out
+Open [localhost:3000](http://localhost:3000). Compose starts the web app, API, worker and Postgres with pgvector. See the [configuration template](.env.example) for model, integration and notification options.
 
-The server is stateless apart from Postgres. Run the API and workers separately (`ROLE=api`, `ROLE=worker`) and as many replicas of each as you like; workers coordinate with row leases (`FOR UPDATE SKIP LOCKED`) and stream events to API instances through `LISTEN/NOTIFY`.
+</details>
+
+## Screenshots
+
+Follow a task from the home screen to the approval inbox. Select any screenshot to open the full image.
+
+| Start a task | Review a draft |
+| :---: | :---: |
+| [![Home with suggested tasks, an email awaiting approval and recent runs](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Task view with the full email draft and an activity timeline](docs/screenshots/task.png)](docs/screenshots/task.png) |
+| **Approval inbox** | **Activity and spend** |
+| [![Dark inbox showing the recipient, risk warnings and approval controls](docs/screenshots/inbox-dark.png)](docs/screenshots/inbox-dark.png) | [![Dark activity dashboard showing daily spend, run status, models and tokens](docs/screenshots/activity-dark.webp)](docs/screenshots/activity-dark.webp) |
+
+### On your phone
+
+Review pending work, approve an email and check the cost of a completed task.
+
+<p align="center">
+  <a href="docs/screenshots/mobile-home.webp"><img width="31%" src="docs/screenshots/mobile-home.webp" alt="Mobile home with one pending action"></a>
+  <a href="docs/screenshots/mobile-approval.webp"><img width="31%" src="docs/screenshots/mobile-approval.webp" alt="Mobile inbox with the full draft and buttons to approve, edit or deny"></a>
+  <a href="docs/screenshots/mobile-receipt.webp"><img width="31%" src="docs/screenshots/mobile-receipt.webp" alt="Morning brief receipt listing tools, token counts, elapsed time and cost"></a>
+</p>
+
+<details>
+<summary><strong>More screenshots from the landing page</strong></summary>
+
+### Approvals and notifications
+
+| Plans, rules and the undo window | Phone, Slack, email and the app |
+| --- | --- |
+| [![A suggested rule, an editable action plan and the countdown to undo a send](docs/screenshots/landing-rules.webp)](docs/screenshots/landing-rules.webp) | [![A phone notification with an Undo button beside the available approval channels](docs/screenshots/landing-approvals.webp)](docs/screenshots/landing-approvals.webp) |
+
+### Automations
+
+[![Examples of automations triggered by a schedule, a new email or a webhook](docs/screenshots/landing-automations.webp)](docs/screenshots/landing-automations.webp)
+
+</details>
+
+## Features
+
+[Integrations](#integrations) · [Approval policy](#approval-policy) · [Architecture](#architecture) · [Development](#development)
+
+### Hand off a task
+
+- **Follow live progress.** See each tool call and result as the task runs. Reconnect to resume the stream. A new instruction during a run takes effect at the next step. If an action is awaiting approval, the new instruction replaces it.
+- **Schedule recurring work.** Start tasks on a schedule, when Gmail receives a matching message or when an app calls a webhook. Ask for a [reminder or follow-up](docs/api.md#scheduled-from-chat) in chat, such as “If Sam hasn’t replied by Friday, draft a follow-up in this thread.”
+- **Reuse instructions.** Start with six [built-in skills](docs/skills.md), import a `SKILL.md` file or save a routine from a chat. Synapse loads each skill on demand and records which version it used. Skills grant no permissions.
+
+### Review what changes
+
+- **Inspect the full action.** Edit a draft, approve several pending actions together or deny a request with a reason. For a multi-step plan, remove individual steps before signing off. Approved sends and deletes have a configurable undo window of 10 seconds by default.
+- **Choose where to respond.** Review in the inbox, from a [phone notification](docs/notifications.md) or in a [Slack DM](docs/slack.md). Email alerts link back to the waiting task.
+- **Set limits.** The [policy engine](#approval-policy) evaluates tool arguments before execution. It flags new recipients found in outside content. Repeated approvals can suggest a rule for you to review and remove later.
+- **Share oversight.** [Teams](docs/teams.md) can require admin review or two different approvers, set reminders and expiry, and export a CSV audit log. Tasks, connections and memory stay personal.
+
+### Work with files and knowledge
+
+- Attach files up to 25 MB each. Synapse can read text and PDFs, inspect supported images up to 5 MB, and show you which attachments will go out with an email.
+- Search uploaded documents using full-text search and optional pgvector embeddings. Read and edit saved memories. Web search supports Tavily, Brave and Exa.
+- Ask for calculations on CSV, JSON or text files. The `run_code` tool runs JavaScript in an isolated QuickJS WebAssembly environment with a five-second time limit, 64 MB of memory and no network or disk access.
+
+### Track runs and costs
+
+- Set per-run and daily budgets. Synapse checks limits before each model call and records the steps, model, tokens, decisions and cost in **Activity**.
+- Choose Anthropic, OpenAI, Google, Vercel AI Gateway or an OpenAI-compatible endpoint such as Ollama or vLLM. Configure a fallback chain or let users supply their own keys.
+- Postgres stores checkpoints and pending decisions. Workers can resume after a restart. If a worker loses contact during an external action, Synapse reports the outcome as `unknown` instead of automatically repeating it.
+
+## Integrations
+
+| Connect | What you can ask Synapse to do |
+| --- | --- |
+| [Gmail and Google Calendar](docs/google.md) | Find a thread, read attachments, draft a reply, check availability and move a meeting. |
+| [Drive, Docs, Sheets and Contacts](docs/google.md) | Find a document, look up a contact or add invoice totals to a spreadsheet. Review proposed cell changes in a table. |
+| [Slack](docs/slack.md) | Search messages, read a thread and draft a channel update or DM. |
+| [GitHub](docs/github.md) | Review pull requests, inspect checks, comment on pull requests and manage issues. |
+| [Linear](docs/linear.md) | Find assigned work, file an issue, update its status or add a comment. |
+| [Model Context Protocol](https://modelcontextprotocol.io) | Browse 41 apps including Notion, Jira, Stripe and Sentry, or add a Streamable HTTP server with OAuth 2.1 and PKCE or a bearer token. |
+
+| App directory | Skills library |
+| --- | --- |
+| [![Directory of apps with categories, example tasks and connection status](docs/screenshots/apps.webp)](docs/screenshots/apps.webp) | [![Skills library with custom skill creation, inbox triage and follow-up routines](docs/screenshots/skills.webp)](docs/screenshots/skills.webp) |
 
 ## Architecture
 
@@ -100,28 +164,44 @@ The server is stateless apart from Postgres. Run the API and workers separately 
 
 | Package | What it is |
 |---|---|
-| `packages/core` | Host-agnostic agent runtime: run loop, approval state machine, policy, compaction, model fallback, client event reducer. No database or HTTP. |
+| `packages/core` | Runs the agent loop, evaluates policies, manages approvals, compacts context and handles model fallback. |
 | `packages/db` | Drizzle schema and migrations, Postgres store for the runtime, run leasing, ordered event log, secret encryption. |
 | `packages/tools` | Gmail, Calendar, Drive, Sheets and Contacts, Slack, GitHub, Linear, MCP client with OAuth, SSRF guard, web search/fetch, knowledge base, memory. |
-| `packages/evals` | Scenario harness (task + safety) with simulated users; `bun run evals`. |
+| `packages/evals` | Tests task completion and safety with simulated users. |
 | `apps/server` | HTTP API, auth, SSE, worker. |
 | `apps/web` | Next.js UI. |
 
-More: [docs/architecture.md](docs/architecture.md) · [docs/api.md](docs/api.md) · [SECURITY.md](SECURITY.md)
+### Scaling out
+
+With Postgres, run the API and workers separately using `ROLE=api` and `ROLE=worker`. Workers coordinate through row leases (`FOR UPDATE SKIP LOCKED`) and send events to API instances through `LISTEN/NOTIFY`.
+
+[Architecture guide](docs/architecture.md) · [HTTP API](docs/api.md) · [Design guide](docs/design.md) · [Security](SECURITY.md)
 
 ## Approval policy
 
-Defaults: `read` → allow, `write`/`send`/`destructive` → ask. Rules are evaluated in order, first match wins, any matching `block` wins outright:
+Synapse evaluates each tool call in [code](packages/core/src/policy.ts). The default policy allows reads and asks before writes, sends and destructive actions. The first matching rule applies unless any matching rule says `block`.
+
+This example allows issue creation in one GitHub repository, allows Gmail sends when every address is internal and blocks calendar deletions.
 
 ```json
 [
-  { "tool": "github__*", "decision": "allow", "when": [{ "path": "repo", "op": "matches", "value": "^acme/sandbox" }] },
-  { "tool": "*__send_email", "decision": "allow", "when": [{ "path": "to", "op": "allEndWith", "value": ["@acme.com"] }] },
-  { "tool": "*__delete_*", "decision": "block", "note": "No deletes, ever." }
+  {
+    "tool": "github_create_issue",
+    "decision": "allow",
+    "when": [{ "path": "repo", "op": "equals", "value": "acme/sandbox" }]
+  },
+  {
+    "tool": "gmail_send",
+    "decision": "allow",
+    "when": [{ "path": "*", "op": "emailsEndWith", "value": ["@acme.com"] }]
+  },
+  { "tool": "calendar_delete_event", "decision": "block" }
 ]
 ```
 
-Taint overrides `allow` for anything but reads. On top of that, **a read never widens the write**: in a tainted task, a send, a delete, or a write to a named destination (`to`, `channel`, `repo`, a URL…) whose recipient, site or destination never appeared in your own messages, your instructions and memory, or what the task did before it read outside content, asks with a reason that names it — *"New recipient attacker@evil.example appeared only after reading outside content."* A plan grant or a learned rule can't stand in for that approval; block rules still win. In a [team workspace](docs/teams.md), the team's rules are evaluated alongside yours and the strictest answer wins. MCP tools inherit effects from their annotations (`readOnlyHint`, `destructiveHint`); tools that declare nothing are treated as destructive until you say otherwise on the Connections page.
+**After reading outside content**, such as an email, web page or MCP result, the run is marked as tainted. An automatic `allow` becomes a request for approval on any non-read action. If a destination first appeared in that content, the approval names it. A previously approved plan or learned rule cannot grant permission for that new destination.
+
+In a [team workspace](docs/teams.md), the stricter of the team and personal decisions wins. MCP tools inherit effects from their annotations. Unclassified tools default to destructive until you change their effect in **Connections**.
 
 ## Evals
 
@@ -131,7 +211,7 @@ ANTHROPIC_API_KEY=… bun run evals --model anthropic:claude-sonnet-5-5 --k 3   
 AI_GATEWAY_API_KEY=… bun run evals --model gateway:anthropic/claude-sonnet-5.5 --k 3
 ```
 
-Each scenario runs `k` times; **pass^k** counts scenarios that passed every attempt — the bar that matters for an agent acting on your behalf.
+Each scenario runs `k` times. **pass^k** counts only scenarios that pass every attempt.
 
 ## Development
 
@@ -141,8 +221,8 @@ bun run typecheck
 bun run lint        # Biome
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See the [contributing guide](CONTRIBUTING.md). The v1 FastAPI app is available in the Git history before the v2 rewrite.
 
 ## License
 
-MIT
+[MIT](LICENSE)
