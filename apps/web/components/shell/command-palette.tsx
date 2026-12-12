@@ -20,8 +20,9 @@ import { PRIMARY_NAV, SECONDARY_NAV } from "./nav";
 
 interface PaletteValue {
   open: () => void;
+  newTask: () => void;
 }
-const PaletteContext = createContext<PaletteValue>({ open: () => {} });
+const PaletteContext = createContext<PaletteValue>({ open: () => {}, newTask: () => {} });
 export const usePalette = () => useContext(PaletteContext);
 
 const OpenState = createContext<[boolean, (v: boolean) => void]>([false, () => {}]);
@@ -37,6 +38,12 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
+  const newTask = useCallback(() => {
+    setOpen(false);
+    if (pathname !== "/") return router.push("/?new=1");
+    // A closing palette or drawer restores focus to its trigger first.
+    requestAnimationFrame(() => document.getElementById("home-composer")?.focus());
+  }, [pathname, router]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -49,15 +56,14 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
       if (e.key === "n" || e.key === "N") {
         if (document.querySelector("[aria-modal=true]")) return;
         e.preventDefault();
-        if (pathname === "/") document.getElementById("home-composer")?.focus();
-        else router.push("/?new=1");
+        newTask();
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [router, pathname]);
+  }, [newTask]);
 
-  const value = useMemo(() => ({ open: () => setOpen(true) }), []);
+  const value = useMemo(() => ({ open: () => setOpen(true), newTask }), [newTask]);
   return (
     <PaletteContext.Provider value={value}>
       <OpenState.Provider value={[open, setOpen]}>{children}</OpenState.Provider>
@@ -87,6 +93,7 @@ export function CommandPalette() {
 function PaletteBody({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const { tasks, approvals } = useWorkspace();
+  const { newTask } = usePalette();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -103,7 +110,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         label: "New task",
         icon: <Plus />,
         meta: <Kbd>N</Kbd>,
-        run: go("/?new=1"),
+        run: newTask,
       },
       ...[...PRIMARY_NAV, ...SECONDARY_NAV].map((n) => {
         const Icon = n.icon;
@@ -150,7 +157,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
     const query = q.trim().toLowerCase();
     if (!query) return all.filter((i) => i.group !== "Tasks" || all.indexOf(i) < 30);
     return all.filter((i) => i.label.toLowerCase().includes(query));
-  }, [q, tasks, approvals, router, onClose]);
+  }, [q, tasks, approvals, router, onClose, newTask]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset on query change
   useEffect(() => setActive(0), [q]);

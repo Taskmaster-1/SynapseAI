@@ -11,6 +11,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { Horizon } from "@/components/horizon";
 import { EffectPill } from "@/components/ui";
 import { MarketingFrame } from "./chrome";
 import { GITHUB } from "./github";
@@ -380,16 +381,19 @@ function Limits() {
 export function TrustPage({ stars }: { stars: number | null }) {
   return (
     <MarketingFrame home="/welcome" stars={stars}>
-      <section className="bg-paper">
-        <div className="mx-auto max-w-[1120px] px-5 pt-16 pb-8 sm:px-8 lg:pt-24">
+      <section className="trust-intro relative isolate overflow-hidden">
+        <Horizon compact />
+        <div className="relative mx-auto max-w-[1120px] px-5 py-14 sm:px-8 lg:py-20">
           <Eyebrow className="landing-rise">Trust</Eyebrow>
-          <h1 className="landing-rise mt-5 max-w-[900px] font-serif text-[clamp(48px,7vw,96px)] leading-[0.95] tracking-[-0.025em]">
-            How Synapse keeps an agent <span className="text-accent italic">on a short leash.</span>
+          <h1 className="landing-rise mt-5 max-w-[760px] text-[clamp(40px,5vw,76px)] font-medium leading-[1.03] tracking-[-0.055em]">
+            How Synapse handles{" "}
+            <span className="font-serif text-[1.15em] font-normal tracking-[-0.025em] text-accent italic">
+              permissions.
+            </span>
           </h1>
           <p className="landing-rise mt-7 max-w-[640px] text-[18px] leading-[1.55] text-fg-muted">
-            Synapse lets a language model act in your accounts. This page explains what decides
-            whether it may, where your data lives, what gets recorded, and what Synapse does not
-            protect you from.
+            See how Synapse checks each action, where your data lives and which decisions stay with
+            you.
           </p>
           <nav aria-label="On this page" className="landing-rise mt-8 flex flex-wrap gap-2">
             {[
@@ -403,7 +407,7 @@ export function TrustPage({ stars }: { stars: number | null }) {
               <a
                 key={href}
                 href={href}
-                className="inline-flex h-9 items-center rounded-full border border-ink/15 px-4 text-[14px] hover:border-ink/40"
+                className="inline-flex h-9 items-center rounded-xl border border-ink/15 bg-white px-4 text-[14px] hover:border-ink/40"
               >
                 {label}
               </a>

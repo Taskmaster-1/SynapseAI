@@ -19,6 +19,7 @@ import {
 import type { ReactNode } from "react";
 import { Monogram } from "@/components/ui";
 import { HackDemo } from "./hack-demo";
+import { PhoneSequence } from "./phone-sequence";
 import { Reveal } from "./reveal";
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
@@ -209,21 +210,24 @@ export function ApproveAnywhere() {
             Wherever you are, <span className="text-accent italic">one tap.</span>
           </h2>
           <p className="mt-6 max-w-[460px] text-[18px] leading-[1.55] text-fg-muted">
-            A paused task waits in Postgres, not in a browser tab. Decide from whichever device is
-            closest; every channel sees the same decision.
+            Review an action on your phone or at your desk. A decision on one device updates every
+            other channel.
           </p>
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+            {CHANNELS.map((c, i) => (
+              <Reveal as="li" key={c.title} delay={i * 90}>
+                <div className="h-full rounded-[18px] border border-ink/10 bg-surface p-6">
+                  <c.icon className="size-6" strokeWidth={1.6} />
+                  <h3 className="mt-5 text-[18px] font-semibold tracking-[-0.01em]">{c.title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-fg-muted">{c.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </ul>
         </Reveal>
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {CHANNELS.map((c, i) => (
-            <Reveal as="li" key={c.title} delay={i * 90}>
-              <div className="h-full rounded-[18px] border border-ink/10 bg-surface p-6">
-                <c.icon className="size-6" strokeWidth={1.6} />
-                <h3 className="mt-5 text-[18px] font-semibold tracking-[-0.01em]">{c.title}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-fg-muted">{c.body}</p>
-              </div>
-            </Reveal>
-          ))}
-        </ul>
+        <Reveal className="relative overflow-hidden rounded-[28px] bg-accent-soft py-12">
+          <PhoneSequence />
+        </Reveal>
       </div>
     </section>
   );

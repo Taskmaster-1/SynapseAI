@@ -32,13 +32,17 @@ export default function KnowledgePage() {
   return (
     <Page>
       <PageHeader
-        eyebrow="What it knows"
+        art="knowledge"
+        eyebrow="Library"
         title={
           <>
-            Knowledge <span className="text-fg-muted italic">&amp; memory</span>
+            Knowledge{" "}
+            <span className="font-serif text-[1.17em] font-normal tracking-[-0.025em] text-accent italic">
+              &amp; memory
+            </span>
           </>
         }
-        description="What the agent can look up and what it remembers about you."
+        description="Manage the documents and notes Synapse can use in your tasks."
       />
       <Tabs<Tab>
         label="Knowledge"
@@ -53,7 +57,9 @@ export default function KnowledgePage() {
           { value: "memory", label: "Memory" },
         ]}
       />
-      {tab === "documents" ? <Documents /> : <MemoryTab />}
+      <div key={tab} className="panel-enter">
+        {tab === "documents" ? <Documents /> : <MemoryTab />}
+      </div>
     </Page>
   );
 }
@@ -120,13 +126,13 @@ function Documents() {
           "flex w-full flex-col items-center justify-center rounded-[16px] border-[1.5px] border-dashed px-4 py-10 text-center transition-colors duration-150",
           dragging
             ? "border-accent bg-accent-soft"
-            : "border-line-strong bg-surface/50 hover:border-fg-faint hover:bg-surface",
+            : "border-accent/35 bg-accent-soft/35 hover:border-accent hover:bg-accent-soft/75",
         )}
       >
-        <span className="grid size-10 place-items-center rounded-full bg-fg text-canvas">
+        <span className="upload-glyph grid size-11 place-items-center rounded-[14px] bg-surface text-accent shadow-[var(--slip-shadow)]">
           {uploading > 0 ? <LoaderCircle className="anim-spin" /> : <Upload />}
         </span>
-        <span className="mt-3.5 font-serif text-[22px] leading-tight text-fg">
+        <span className="mt-3.5 text-16 font-medium leading-tight text-fg">
           {uploading > 0 ? `Uploading ${uploading}…` : "Drop files here, or click to upload"}
         </span>
         <span className="mt-1 text-12 text-fg-muted">
@@ -152,7 +158,7 @@ function Documents() {
       <SearchBox />
 
       <section>
-        <h2 className="mb-4 flex items-baseline gap-2 border-b border-line pb-2.5 font-serif text-[24px] leading-none text-fg">
+        <h2 className="mb-4 flex items-baseline gap-2 border-b border-line pb-2.5 text-[18px] font-semibold tracking-[-0.025em] leading-none text-fg">
           Library
           {list ? (
             <span className="tabular font-sans text-13 text-fg-faint">{list.length}</span>
@@ -267,8 +273,11 @@ function SearchBox() {
 
   return (
     <section>
-      <h2 className="mb-4 border-b border-line pb-2.5 font-serif text-[24px] leading-none text-fg">
-        Search <span className="text-fg-muted italic">like the agent would</span>
+      <h2 className="mb-4 border-b border-line pb-2.5 text-[18px] font-semibold tracking-[-0.025em] leading-none text-fg">
+        Search{" "}
+        <span className="font-serif text-[1.17em] font-normal tracking-[-0.025em] text-accent italic">
+          like the agent would
+        </span>
       </h2>
       <search>
         <form onSubmit={search} className="relative">

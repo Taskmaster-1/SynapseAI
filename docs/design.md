@@ -11,83 +11,65 @@ decide on anything that acts in the world. Two ideas drive every screen:
 
 ## Visual language
 
-- **Feel:** paper and ink, editorial, tactile. The app and the landing page share one
-  language: warm paper, ink type, paper "slips" for anything you sign, a rubber stamp
-  when you decide, printed receipts for what a run did. Amber is reserved for "needs you".
-  No gradients, no glassmorphism, no emoji in chrome.
-- **Type:** Geist (UI, variable, self-hosted via `@fontsource-variable/geist`),
-  Instrument Serif (display: greetings, page titles, task titles, drafts, empty states) via
-  `next/font/google`, Geist Mono for code, arguments, receipts and `.eyebrow` labels (11px
-  uppercase, tracked). Scale (px): 12.5 / 14 / 15 (base) / 16 / 20 / 28 / 40, display up to
-  56. The utility names `text-12/13/14` are historical. Tabular numbers for money and counts.
-- **Theme:** paper (light) is the default. Dark is opt-in from Settings → Appearance or the
-  account menu, and "System" follows the OS. `lib/theme-boot.ts` applies it before paint.
-- **Colour tokens** (CSS variables on `:root`; dark via `data-theme="dark"`, or the OS when
-  the preference is "system"):
+- **Colour and hierarchy.** Use white space and dark navy text for legibility. Cobalt
+  identifies primary actions, links and focus. Amber marks pending decisions, green
+  confirms success and red marks errors or destructive actions. Pair colour with a label
+  or icon. Approval slips retain their dashed rules and signature line.
+- **Type.** Use Geist for controls, titles and reading, Instrument Serif for the name in
+  the greeting, editorial emphasis and draft text, and Geist Mono for technical details.
+  Use tabular numbers for spending and counts.
+- **Themes.** The workspace starts in light mode. The account menu and Settings →
+  Appearance offer light, dark and system modes. `lib/theme-boot.ts` applies the saved
+  preference before paint. Marketing and authentication use a consistent light palette.
+- **Tokens.** `apps/web/app/globals.css` defines the full palette, including tinted
+  backgrounds and the foreground colour to use on a primary button.
 
   | Token | Light | Dark | Use |
   |---|---|---|---|
-  | `--canvas` | `#F4F1EA` | `#13120F` | app background (paper) |
-  | `--surface` | `#FFFDF8` | `#1C1B17` | slips, cards, panels |
-  | `--sunken` | `#EBE6DB` | `#0E0D0B` | wells, code |
-  | `--line` | `#E2DCCF` | `#2B2924` | hairlines |
-  | `--line-strong` | `#CFC7B6` | `#3E3B34` | input borders |
-  | `--fg` | `#15140F` | `#EFEAE0` | ink: text and primary buttons |
-  | `--fg-muted` | `#5F5A4F` | `#A8A193` | secondary text |
-  | `--fg-faint` | `#948D7E` | `#716B5F` | meta, placeholders |
-  | `--accent` | `#3B48CC` | `#8B95FF` | links, focus, the brand node; hover on ink buttons |
-  | `--attention` | `#B45309` | `#F2A83B` | approvals, "needs you" |
-  | `--danger` | `#B42318` | `#F97066` | destructive, deny, errors |
-  | `--ok` | `#18794E` | `#4CC38A` | success, the APPROVED stamp |
+  | `--canvas` | `#FFFFFF` | `#101521` | App background |
+  | `--rail` | `#F7F9FC` | `#141B29` | Navigation |
+  | `--surface` | `#FFFFFF` | `#181F2E` | Cards and panels |
+  | `--sunken` | `#F2F5FA` | `#202A3D` | Wells and code |
+  | `--line` | `#E5E9F1` | `#2A3549` | Dividers |
+  | `--line-strong` | `#D3DAE6` | `#404E66` | Input borders |
+  | `--fg` | `#131E34` | `#EDF2FC` | Text |
+  | `--fg-muted` | `#516078` | `#B2BED1` | Secondary text |
+  | `--fg-faint` | `#707E96` | `#91A1BC` | Metadata |
+  | `--accent` | `#315DE3` | `#8AABFF` | Primary actions and focus |
+  | `--attention` | `#AD5707` | `#FFBD62` | Pending approvals |
+  | `--danger` | `#B42318` | `#F97066` | Denials and errors |
+  | `--ok` | `#117957` | `#4CC38A` | Success |
 
-  Each colour has a `-soft` wash. Brand fields, the same in both themes: `ink`, `paper`,
-  `field-amber` `#F2A83B`, `field-blue` `#2B36B8`, `sage`, `blush`, `lilac`.
-- **Shape & depth:** buttons are pills; primary is ink (`.btn-primary`). Radius 12 cards,
-  10 inputs. `.slip` is a sheet of paper (8px radius, `--slip-shadow`) used for approvals,
-  drafts and tickets. `.stamp` / `.stamp-in` is the rubber stamp (APPROVED in `ok`, DENIED in
-  `danger`). `.grain` lays a faint paper texture over the app.
-- **Motion:** 140–200 ms ease-out for UI. The stamp lands with a short spring when you
-  decide, then the slip resolves. Running steps pulse softly; new rows slide in 4 px. A
-  newly requested approval gets one gentle amber glow. Everything respects
-  `prefers-reduced-motion`.
-- **Icons:** lucide-react, 16 px, 1.75 stroke. Connections get a monogram tile (first
-  letter on a tinted square) — no third-party logos in the repo.
-- **Brand mark:** "Approved": a connection that resolves into a check. An ink node starts
-  the stroke and an accent node ends it, the agent's work signed off by you. Next to the
-  wordmark "Synapse" (Geist, medium). The favicon is the same mark on an ink tile. On the
-  landing page the stroke draws in and the nodes light up once.
-- **Landing (`/` when signed out):** motion carries the story: the hero demo plays the
-  approve loop, sections choreograph in as they scroll into view (`Reveal` + `m-*`
-  classes in globals.css). Everything settles to its final state under reduced motion.
+- **Brand and motion.** Two connected points form a check mark on a rounded tile.
+  `Horizon` draws the layered landscape in SVG. Birds drift above the sun, and the
+  workspace switches to a moon and stars in dark mode. Section headers pair two
+  colourful icons. Tool tiles fall back to an initial. Keep controls responsive during
+  animation and support `prefers-reduced-motion` in CSS and timed interactions.
+- **Landing page.** Signed-out visitors can edit and approve a sample email, calendar
+  event or Slack post. Each example changes the landscape colour. The demo runs
+  entirely in the browser. The product tour uses screenshots from the seeded workspace.
 
 ## Layout
 
-```
-┌──────────┬──────────────────────────────────────┬────────────────┐
-│ Rail     │ Main                                 │ Run panel      │
-│ 248px    │ max-width 760 content, centered      │ 360px, toggle  │
-└──────────┴──────────────────────────────────────┴────────────────┘
-```
-
-- **Rail:** brand · "New task" button (⌘K opens the command palette; "N" starts a new
-  task) · Home · Inbox (amber count) · Automations · Knowledge · Connections · section
-  "Tasks" (search + recent tasks with status dot, title, relative time; amber dot when
-  waiting) · footer: Activity, Settings, account menu (name, today's spend, theme,
-  sign out).
+- **Rail.** The desktop navigation ranges from 214 to 256 px. It groups task creation
+  and search above Home, Inbox, Automations, Skills, Knowledge and Connections. Recent
+  tasks have a filter. Activity, Settings and the account menu sit at the bottom.
+- **Content.** Centre standard pages within 980 px and wide pages within 1152 px.
+  Task conversations use an 800 px column.
 - **Run panel** (task view only): tabs **Activity** and **Details**. Collapsible; below
   1200 px it becomes a slide-over toggled from the task header; on mobile a bottom sheet.
 - **Mobile (< 768 px):** rail becomes a top bar with a menu drawer plus a bottom tab bar
-  (Home, Inbox, Tasks, More). Content gutters 16 px. No horizontal scroll anywhere.
+  (Home, Inbox, Tasks, More). Suggestion chips scroll horizontally within the page.
 
 ## Screens
 
 ### Home `/`
-- Serif greeting: "Good morning, Ada." and a muted line: "3 things need you · 2 tasks
-  running · $0.42 today".
-- Big composer card ("What should I take care of?"), suggestion chips derived from active
-  connections (e.g. github → "Triage my open PRs"), Enter to start a task.
-- **Needs you:** compact approval cards (preview line, effect pill, task title,
-  Approve / Review), max 3, "Open inbox" link.
+- Show the date, a personalised greeting and a summary of pending approvals, active
+  tasks and spending above the composer.
+- Suggestions use active connections. Selecting one fills an editable draft. Press
+  Enter or select Start task to submit.
+- **Needs approval** shows up to three compact previews with Review and Approve actions
+  and a link to the full inbox.
 - **Recent tasks:** rows with status, title, snippet (markdown stripped), time, cost.
 - **Scheduled:** automations with next run ("Weekdays 9:00 · in 14h").
 - Empty states teach: no connections → "Connect GitHub, Linear or any MCP server".
@@ -114,7 +96,7 @@ decide on anything that acts in the world. Two ideas drive every screen:
     objects as indented groups; a "View raw" toggle shows pretty JSON.
   - **Edit** turns fields into inputs/textareas in place (raw JSON editor for anything
     nested), with "Edited" badge; Approve sends the edited input.
-  - Footer is a signature line ("Your signature"): **Approve** (ink, ⌘↵), **Edit**,
+  - Footer is a signature line ("Your signature"): **Approve** (accent, ⌘↵), **Edit**,
     **Deny** (opens an inline reason field, Enter to send), and a quiet "Always allow…"
     link to Settings → Approval rules prefilled with the tool name.
   - After the decision an APPROVED (green) or DENIED (red) stamp lands on the slip, then
@@ -142,20 +124,24 @@ Cards: name, prompt excerpt, human schedule ("Weekdays at 9:00 (UTC)") with the 
 mono beside it, next/last run, enabled switch, Run now, Edit. Editor in a side sheet with
 schedule presets and a live "Next 3 runs" preview computed client-side for presets.
 
+### Skills `/skills`
+Create or import instructions, manage custom skills and toggle built-in skills. A
+side panel collects the name, description and instructions.
+
 ### Knowledge `/knowledge`
 Tabs **Documents** (drop zone, list, search with highlighted passages) and **Memory**
 (notes list with source "You"/"Agent", inline edit, add).
 
 ### Connections `/connections`
-Grid of connection cards (monogram, name, URL host, status pill, tools count) → detail
+Grid of connection cards (tool icon, name, URL host, status pill, tools count) → detail
 sheet listing tools with effect selector per tool and a short explainer of effects.
 App directory below: search, category chips, one-click Connect per app (starter ask quoted
 on each card). "Add custom server" sheet: URL/token form. OAuth "Authorize" flow and
 `?connected=` / `?error=` toasts.
 
 ### Settings `/settings`
-Left section nav: General (name, instructions), Models & keys, Budgets, Approval rules,
-Appearance (theme). **Approval rules** reads like sentences: "When **gmail · send email**
+Sections cover General, Notifications, Models & keys, Budgets, Approval rules, Team and
+Appearance. **Approval rules** reads like sentences: "When **gmail · send email**
 and **to** ends with **@acme.com** → **Allow**", drag to reorder, defaults per effect as a
 segmented control.
 
@@ -165,9 +151,9 @@ Usage summary (today, 7 days, 30 days spend; small bar chart of daily spend), ru
 tool-call audit trail (who decided, when, reason).
 
 ### Sign in / Sign up
-Split layout: left an amber field with the serif headline "Nothing leaves without you." and
-the approval slip from the landing page, whose stamp lands on load; right the form on
-paper. Always paper, whatever the theme. Single column on mobile.
+The desktop view pairs an animated approval slip over a sunrise with a focused form.
+On smaller screens the form takes priority, with the landscape below it. Team invites,
+missing pages and recovery screens reuse the same visual language.
 
 ## Interaction details
 

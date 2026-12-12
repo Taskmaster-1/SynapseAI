@@ -3,6 +3,7 @@
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Horizon } from "@/components/horizon";
 import { Brand } from "@/components/ui";
 import { api, errorMessage, type SessionUser, type WorkspaceInfo } from "@/lib/api";
 
@@ -41,16 +42,17 @@ export function JoinTeam({ token }: { token: string }) {
   }
 
   return (
-    <main className="grain flex min-h-dvh items-center justify-center bg-canvas px-4 py-12">
-      <div className="w-full max-w-[480px]">
+    <main className="landing relative isolate flex min-h-dvh items-center justify-center bg-canvas px-4 py-12">
+      <Horizon />
+      <div className="relative w-full max-w-[480px]">
         <div className="mb-8">
           <Brand />
         </div>
-        <section className="slip px-6 py-7">
+        <section className="panel-enter slip px-6 py-7 sm:p-8">
           <p className="eyebrow">Team invite</p>
           {joined ? (
             <>
-              <h1 className="mt-3 font-serif text-[34px] leading-tight text-fg">
+              <h1 className="mt-3 text-[27px] font-semibold tracking-[-0.035em] leading-tight text-fg">
                 You're in {joined.workspace?.name}.
               </h1>
               <p className="mt-3 text-14 text-fg-muted">
@@ -69,7 +71,7 @@ export function JoinTeam({ token }: { token: string }) {
             </>
           ) : (
             <>
-              <h1 className="mt-3 font-serif text-[34px] leading-tight text-fg">
+              <h1 className="mt-3 text-[27px] font-semibold tracking-[-0.035em] leading-tight text-fg">
                 Join a team on Synapse
               </h1>
               <ul className="mt-4 space-y-2 text-14 text-fg-muted">

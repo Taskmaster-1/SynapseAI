@@ -387,7 +387,7 @@ export function TaskView({ taskId }: { taskId: string }) {
     ) : null;
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="task-surface flex h-full min-h-0">
       <div className="flex min-w-0 flex-1 flex-col">
         <TaskHeader
           title={title}
@@ -569,7 +569,7 @@ function TaskHeader({
   }
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-canvas px-3 md:px-5">
+    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-line bg-canvas px-3 md:px-5">
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         {loading ? (
           <Skeleton className="h-5 w-56" />
@@ -577,7 +577,7 @@ function TaskHeader({
           <input
             ref={input}
             aria-label="Task title"
-            className="input h-9 min-h-9 max-w-md py-0 font-serif text-[21px]"
+            className="input h-9 min-h-9 max-w-md py-0 text-[16px] font-semibold"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onBlur={commit}
@@ -596,7 +596,7 @@ function TaskHeader({
             title="Rename"
             className="group -ml-1.5 flex min-w-0 items-center gap-1.5 rounded-[6px] px-1.5 py-1 text-left hover:bg-hover"
           >
-            <h1 className="truncate font-serif text-[21px] leading-[1.15] tracking-[-0.01em] text-fg">
+            <h1 className="truncate text-[16px] font-semibold leading-[1.15] tracking-[-0.01em] text-fg">
               {title || "Untitled task"}
             </h1>
             <Pencil className="size-3.5 shrink-0 text-fg-faint opacity-0 transition-opacity group-hover:opacity-100" />

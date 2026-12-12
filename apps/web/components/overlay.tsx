@@ -92,7 +92,7 @@ export function Sheet({
           type="button"
           aria-label="Close"
           tabIndex={-1}
-          className="anim-fade-in absolute inset-0 cursor-default bg-scrim"
+          className="anim-fade-in absolute inset-0 cursor-default bg-scrim backdrop-blur-[3px]"
           onClick={onClose}
         />
         <div
@@ -105,9 +105,12 @@ export function Sheet({
           className="anim-sheet-bottom md:anim-sheet-right relative flex max-h-[88dvh] w-full flex-col rounded-t-[16px] border-line bg-surface shadow-pop outline-none md:max-h-none md:w-[var(--sheet-w)] md:max-w-[calc(100vw-48px)] md:rounded-none md:border-l"
         >
           <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-line-strong md:hidden" />
-          <header className="flex items-start gap-3 px-5 pt-4 pb-3 md:px-6 md:pt-5">
+          <header className="mb-5 flex items-start gap-3 border-b border-line px-5 pt-4 pb-4 md:px-6 md:pt-5">
             <div className="min-w-0 flex-1">
-              <h2 id={`${id}-t`} className="font-serif text-28 leading-tight text-fg">
+              <h2
+                id={`${id}-t`}
+                className="text-[22px] font-semibold leading-tight tracking-[-.03em] wrap-anywhere text-fg"
+              >
                 {title}
               </h2>
               {description ? <p className="mt-1 text-13 text-fg-muted">{description}</p> : null}
@@ -280,7 +283,7 @@ export function Modal({
           type="button"
           aria-label="Close"
           tabIndex={-1}
-          className="anim-fade-in absolute inset-0 cursor-default bg-scrim"
+          className="anim-fade-in absolute inset-0 cursor-default bg-scrim backdrop-blur-[3px]"
           onClick={onClose}
         />
         <div

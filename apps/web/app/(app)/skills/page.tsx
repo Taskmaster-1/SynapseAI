@@ -1,6 +1,21 @@
 "use client";
 
-import { Download, FileText, LoaderCircle, Pencil, Plus, Upload } from "lucide-react";
+import {
+  BookOpen,
+  CalendarDays,
+  ClipboardList,
+  Download,
+  FileText,
+  Inbox,
+  LoaderCircle,
+  Mail,
+  NotebookPen,
+  Pencil,
+  PenLine,
+  Plus,
+  Repeat,
+  Upload,
+} from "lucide-react";
 import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
 import { Markdown } from "@/components/markdown";
 import { Sheet } from "@/components/overlay";
@@ -64,9 +79,10 @@ export default function SkillsPage() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Know-how"
+        art="skills"
+        eyebrow="Library"
         title="Skills"
-        description="Instructions the agent loads when a task calls for them: how you triage mail, prepare for a meeting, write an update. Skills shape how it works, never what it may do. Every action still goes through your approval rules."
+        description="Teach Synapse your routines with reusable instructions. Your approval rules still apply."
         actions={
           <>
             <input
@@ -113,7 +129,8 @@ export default function SkillsPage() {
             {own.length === 0 ? (
               <EmptyState
                 compact
-                title="Teach it how you work"
+                title="Create your first skill"
+                icon={<NotebookPen className="size-6 text-accent" />}
                 action={
                   <button
                     type="button"
@@ -124,9 +141,7 @@ export default function SkillsPage() {
                   </button>
                 }
               >
-                Write down a procedure once (how you check invoices, what goes in your weekly
-                report) and the agent follows it whenever a task matches. You can also ask it in a
-                chat to save something as a skill.
+                Describe how you want a task done, or save a useful conversation as a skill.
               </EmptyState>
             ) : (
               <SkillList
@@ -199,9 +214,12 @@ function SkillList({
   onOpen: (name: string) => void;
 }) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-[16px] border border-line bg-surface">
+    <ul className="skill-list grid gap-3 lg:grid-cols-2">
       {skills.map((s) => (
-        <li key={s.name}>
+        <li
+          key={s.name}
+          className="skill-tile overflow-hidden rounded-[16px] border border-line bg-surface"
+        >
           <SkillRow skill={s} onChange={onChange} onOpen={() => onOpen(s.name)} />
         </li>
       ))}
@@ -209,6 +227,14 @@ function SkillList({
   );
 }
 
+const skillIcons: Record<string, typeof BookOpen> = {
+  "follow-up-nudges": Repeat,
+  "inbox-triage": Inbox,
+  "meeting-prep": ClipboardList,
+  "polite-declines": Mail,
+  "weekly-calendar-review": CalendarDays,
+  "status-updates": PenLine,
+};
 function SkillRow({
   skill: s,
   onChange,
@@ -220,6 +246,7 @@ function SkillRow({
 }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const Icon = Object.hasOwn(skillIcons, s.name) ? skillIcons[s.name]! : BookOpen;
 
   async function toggle(enabled: boolean) {
     setBusy(true);
@@ -235,21 +262,31 @@ function SkillRow({
   }
 
   return (
-    <div className={cx("flex items-start gap-4 px-4 py-4 md:px-5", !s.enabled && "bg-sunken/40")}>
+    <div
+      className={cx(
+        "relative flex h-full items-start gap-3 px-4 py-4 md:px-5",
+        !s.enabled && "bg-sunken/40",
+      )}
+    >
       <button
         type="button"
         onClick={onOpen}
-        className="group min-w-0 flex-1 text-left"
+        className="group min-w-0 flex-1 self-start text-left"
         aria-label={`Open ${s.name}`}
       >
+        <span className="skill-icon mb-3 grid size-9 place-items-center rounded-[10px] bg-accent-soft text-accent">
+          <Icon className="size-[18px]" />
+        </span>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
             className={cx(
-              "font-mono text-13 font-medium group-hover:underline",
+              "text-14 font-semibold tracking-[-0.01em] wrap-anywhere group-hover:text-accent",
               s.enabled ? "text-fg" : "text-fg-muted",
             )}
           >
-            {s.name}
+            {s.source === "builtin"
+              ? s.name.replaceAll("-", " ").replace(/^./, (c) => c.toUpperCase())
+              : s.name}
           </span>
           {s.files.length > 0 ? (
             <Pill tone="outline" title={s.files.join(", ")}>
@@ -258,20 +295,20 @@ function SkillRow({
             </Pill>
           ) : null}
           <span
-            className="tabular font-mono text-12 text-fg-faint"
+            className="tabular font-mono text-[11px] text-fg-faint"
             title="Version: changes whenever the skill's content does. Recorded on every action taken while it was loaded."
           >
             v{s.version.slice(0, 7)}
           </span>
         </span>
-        <span className="mt-1 line-clamp-2 block text-14 text-fg-muted">{s.description}</span>
+        <span className="mt-1.5 line-clamp-3 text-13 text-fg-muted">{s.description}</span>
         {s.updatedAt ? (
           <span className="mt-1 block text-12 text-fg-faint">
             Edited {formatRelative(s.updatedAt)}
           </span>
         ) : null}
       </button>
-      <div className="flex shrink-0 items-center gap-2 pt-0.5">
+      <div className="absolute right-5 top-5 flex items-center gap-2 pt-0.5">
         {busy ? <LoaderCircle className="anim-spin size-3.5 text-fg-faint" /> : null}
         <Switch
           checked={s.enabled}

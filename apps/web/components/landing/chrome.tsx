@@ -1,7 +1,7 @@
 import { Check, Star } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BrandGlyph } from "@/components/ui";
+import { Brand, BrandGlyph } from "@/components/ui";
 import { formatStars, GITHUB } from "./github";
 
 /**
@@ -11,15 +11,14 @@ import { formatStars, GITHUB } from "./github";
  */
 export function Nav({ home = "", stars = null }: { home?: string; stars?: number | null }) {
   return (
-    <header className="sticky top-3 z-[80] px-3 sm:top-4">
-      <div className="mx-auto flex h-14 max-w-[920px] items-center gap-5 rounded-full border border-ink/10 bg-paper/80 pr-2 pl-5 shadow-[0_8px_30px_-12px_rgb(21_20_15/0.25)] backdrop-blur-xl">
+    <header className="sticky top-0 z-[80] border-b border-line/60 bg-white/90 px-4 backdrop-blur-xl sm:px-8">
+      <div className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-4 md:gap-10">
         <Link href={home || "/"} aria-label="Synapse home" className="flex items-center gap-2">
-          <BrandGlyph animated className="size-[22px] text-ink" />
-          <span className="text-[16px] font-semibold tracking-[-0.02em]">Synapse</span>
+          <Brand animated />
         </Link>
-        <nav className="hidden items-center gap-5 text-[14px] text-fg-muted md:flex">
-          <a href={`${home}#hack`} className="hover:text-fg">
-            Try to hack it
+        <nav className="hidden items-center gap-6 text-13 font-medium text-fg-muted md:flex">
+          <a href={`${home}#tour`} className="hover:text-accent">
+            Product
           </a>
           <a href={`${home}#features`} className="hover:text-fg">
             Features
@@ -40,14 +39,11 @@ export function Nav({ home = "", stars = null }: { home?: string; stars?: number
         <div className="ml-auto flex items-center gap-1">
           <Link
             href="/sign-in"
-            className="hidden h-10 items-center rounded-full px-4 text-[14px] text-fg-muted hover:text-fg sm:inline-flex"
+            className="inline-flex h-10 items-center rounded-xl px-2 text-13 font-medium text-fg-muted hover:text-fg sm:px-4"
           >
             Sign in
           </Link>
-          <Link
-            href="/sign-up"
-            className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-paper transition-colors hover:bg-accent"
-          >
+          <Link href="/sign-up" className="btn btn-primary h-10 px-3 sm:px-4">
             Get started
           </Link>
         </div>
@@ -106,7 +102,7 @@ export function MarketingFrame({
   return (
     <div className="landing landing-grain min-h-dvh overflow-x-clip">
       <Nav home={home} stars={stars} />
-      <main className="-mt-[72px] pt-[72px]">{children}</main>
+      <main>{children}</main>
       <Footer />
     </div>
   );

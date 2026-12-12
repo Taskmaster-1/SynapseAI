@@ -59,13 +59,17 @@ export default function ActivityPage() {
   return (
     <Page wide>
       <PageHeader
-        eyebrow="The ledger · last 30 days"
+        art="activity"
+        eyebrow="Last 30 days"
         title={
           <>
-            Activity <span className="text-fg-muted italic">&amp; spend</span>
+            Activity{" "}
+            <span className="font-serif text-[1.17em] font-normal tracking-[-0.025em] text-accent italic">
+              &amp; spend
+            </span>
           </>
         }
-        description="Every run, what it cost, and every tool call with the decision behind it."
+        description="Review costs, tool calls and decisions for each run."
         actions={
           <button
             type="button"
@@ -84,9 +88,9 @@ export default function ActivityPage() {
 
       <section
         aria-label="Spend"
-        className="grid items-start gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)]"
+        className="grid items-start gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)]"
       >
-        <div className="slip landing-receipt px-5 pt-6 pb-6 md:rotate-[-0.6deg]">
+        <div className="spend-card rounded-[16px] border border-line p-5">
           <p className="eyebrow flex justify-between">
             <span>Spend</span>
             <span>USD</span>
@@ -113,8 +117,8 @@ export default function ActivityPage() {
                 />
                 <dd
                   className={cx(
-                    "tabular font-serif leading-none text-fg",
-                    i === 2 ? "text-[34px]" : "text-[26px]",
+                    "tabular font-medium tracking-[-0.04em] leading-none text-fg",
+                    i === 2 ? "text-[30px] text-accent" : "text-[22px]",
                   )}
                 >
                   {usage.data ? formatCost(v) : <Skeleton className="h-6 w-14" />}
@@ -131,7 +135,7 @@ export default function ActivityPage() {
 
       <section className="mt-10" aria-labelledby="runs-h">
         <div className="mb-4 flex items-end justify-between gap-3 border-b border-line pb-2.5">
-          <h2 id="runs-h" className="font-serif text-[24px] leading-none text-fg">
+          <h2 id="runs-h" className="text-[18px] font-semibold tracking-[-.025em] text-fg">
             Runs
           </h2>
           {list && list.length > 0 ? <span className="eyebrow">Newest first</span> : null}
@@ -153,7 +157,7 @@ export default function ActivityPage() {
           </EmptyState>
         ) : (
           <>
-            <div className="hidden overflow-hidden rounded-[16px] border border-line bg-surface md:block">
+            <div className="hidden overflow-hidden rounded-[16px] border border-line bg-surface xl:block">
               <table className="w-full table-fixed text-left text-13">
                 <thead className="border-b border-line bg-sunken/50 font-mono text-[10.5px] tracking-[0.1em] text-fg-faint uppercase">
                   <tr>
@@ -212,7 +216,7 @@ export default function ActivityPage() {
                 </tbody>
               </table>
             </div>
-            <ul className="divide-y divide-line overflow-hidden rounded-[16px] border border-line bg-surface md:hidden">
+            <ul className="divide-y divide-line overflow-hidden rounded-[16px] border border-line bg-surface xl:hidden">
               {list.map((r) => (
                 <li key={r.id}>
                   <button
@@ -277,7 +281,7 @@ function SpendChart({ days, loading }: { days: UsageDay[]; loading: boolean }) {
         <Skeleton className="mt-4 h-[160px] flex-1" />
       ) : (
         // biome-ignore lint/a11y/noStaticElementInteractions: hover readout only; the same data is in the table below
-        <div className="relative mt-4 h-[160px] flex-1" onMouseLeave={() => setHover(null)}>
+        <div className="relative mt-4 min-h-[134px] flex-1" onMouseLeave={() => setHover(null)}>
           <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-line" />
           <div className="absolute inset-0 flex items-end gap-[2px]" aria-hidden="true">
             {days.map((d, i) => {
@@ -292,11 +296,18 @@ function SpendChart({ days, loading }: { days: UsageDay[]; loading: boolean }) {
                 >
                   <div
                     className={cx(
-                      "w-full rounded-t-[3px] transition-colors duration-150",
-                      d.costUsd > 0 ? (hover === i ? "bg-accent" : "bg-fg") : "bg-line-strong/60",
+                      "usage-bar w-full rounded-t-[4px] transition-colors duration-150",
+                      d.costUsd > 0
+                        ? hover === i
+                          ? "bg-accent-hover"
+                          : "bg-accent"
+                        : "bg-line-strong/60",
                       hover !== null && hover !== i && d.costUsd > 0 && "opacity-60",
                     )}
-                    style={{ height: d.costUsd > 0 ? `max(${pct}%, 3px)` : "2px" }}
+                    style={{
+                      animationDelay: `${i * 14}ms`,
+                      height: d.costUsd > 0 ? `max(${pct}%, 3px)` : "2px",
+                    }}
                   />
                 </div>
               );

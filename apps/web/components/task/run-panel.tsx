@@ -18,7 +18,7 @@ import {
   formatTokens,
   humanToolName,
   prettyJson,
-  splitToolName,
+  toolDisplaySource,
 } from "@/lib/format";
 import {
   denialReason,
@@ -84,7 +84,10 @@ export function RunPanel({
           ]}
         />
       </div>
-      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-8">
+      <div
+        key={tab}
+        className="panel-enter scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-8"
+      >
         {tab === "activity" ? (
           <ActivityTimeline messages={messages} taintedRuns={taintedRuns} focusStep={focusStep} />
         ) : (
@@ -149,7 +152,7 @@ function ActivityTimeline({
             </span>
             <div className="min-w-0">
               <div className="eyebrow">You asked</div>
-              <p className="mt-0.5 line-clamp-3 font-serif text-[17px] leading-[1.3] text-fg">
+              <p className="mt-1 line-clamp-3 text-13 font-medium leading-[1.4] text-fg">
                 {r.text}
               </p>
             </div>
@@ -184,7 +187,7 @@ function TimelineStep({ step, taint, focused }: { step: Step; taint: boolean; fo
   const p = step.part;
   const [open, setOpen] = useState(focused);
   const ref = useRef<HTMLLIElement>(null);
-  const { source } = splitToolName(p.name);
+  const source = toolDisplaySource(p.name);
   useEffect(() => {
     if (focused) {
       setOpen(true);

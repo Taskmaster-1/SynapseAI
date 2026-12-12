@@ -1,8 +1,8 @@
 "use client";
 
-import { LogOut, Monitor, Moon, Plus, Search, Sun } from "lucide-react";
+import { ChevronsUpDown, LogOut, Monitor, Moon, Plus, Search, Sun } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Menu } from "@/components/overlay";
 import { Brand, Kbd, Monogram, Segmented, Skeleton, StatusDot, taskStatus } from "@/components/ui";
@@ -23,7 +23,6 @@ export async function signOut() {
 
 export function Rail({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { tasks, approvals, teamApprovals } = useWorkspace();
   const palette = usePalette();
   const [query, setQuery] = useState("");
@@ -36,29 +35,29 @@ export function Rail({ onNavigate }: { onNavigate?: () => void }) {
   }, [tasks, query]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-14 shrink-0 items-center px-4">
+    <div className="side-nav flex h-full min-h-0 flex-col bg-[var(--rail)]">
+      <div className="flex h-[76px] shrink-0 items-center px-5">
         <Link href="/" onClick={onNavigate} className="rounded-md" aria-label="Synapse home">
-          <Brand />
+          <Brand animated />
         </Link>
       </div>
 
-      <div className="flex gap-1.5 px-3 pb-3">
+      <div className="flex gap-2 px-3 pb-5">
         <button
           type="button"
-          className="btn h-9 flex-1 justify-start gap-2 bg-surface pr-2 pl-3 text-13 shadow-[0_1px_0_rgb(0_0_0/0.03)]"
+          className="btn btn-primary h-10 flex-1 justify-start gap-2 pr-2.5 pl-3 text-13"
           onClick={() => {
             onNavigate?.();
-            router.push("/?new=1");
+            palette.newTask();
           }}
         >
-          <Plus className="text-fg-muted" />
+          <Plus className="size-[17px]" />
           <span className="flex-1 text-left">New task</span>
           <Kbd>N</Kbd>
         </button>
         <button
           type="button"
-          className="btn btn-icon h-9 w-9 bg-surface"
+          className="btn btn-icon h-10 w-10 bg-surface"
           aria-label="Search and commands (⌘K)"
           title="Search and commands (⌘K)"
           onClick={() => {
@@ -71,7 +70,7 @@ export function Rail({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav aria-label="Main" className="px-3">
-        <ul className="space-y-px">
+        <ul className="space-y-0.5">
           {PRIMARY_NAV.map((item) => {
             const active = isActivePath(pathname, item.href);
             const Icon = item.icon;
@@ -82,13 +81,15 @@ export function Rail({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cx(
-                    "flex h-9 items-center gap-2.5 rounded-full px-3 text-13 transition-colors duration-150",
+                    "flex h-9 items-center gap-2.5 rounded-[9px] px-3 text-13 transition-colors duration-150",
                     active
-                      ? "bg-surface font-medium text-fg shadow-[0_0_0_1px_var(--line)]"
+                      ? "bg-accent-soft font-semibold text-accent"
                       : "text-fg-muted hover:bg-hover hover:text-fg",
                   )}
                 >
-                  <Icon className={active ? "text-fg" : "text-fg-faint"} />
+                  <Icon
+                    className={active ? "size-[17px] text-accent" : "size-[17px] text-fg-muted"}
+                  />
                   <span className="flex-1">{item.label}</span>
                   {item.href === "/inbox" && inboxCount > 0 ? (
                     <span className="tabular inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-attention px-1.5 text-[11px] font-semibold text-surface">
@@ -103,8 +104,8 @@ export function Rail({ onNavigate }: { onNavigate?: () => void }) {
         </ul>
       </nav>
 
-      <div className="mt-6 flex items-center justify-between px-5 pb-2">
-        <h2 className="eyebrow">Tasks</h2>
+      <div className="mx-4 mt-5 flex items-center justify-between border-t border-line px-2 pt-5 pb-2">
+        <h2 className="text-12 font-medium text-fg-faint">Recent tasks</h2>
       </div>
       <div className="px-3 pb-1.5">
         <label htmlFor="rail-task-search" className="sr-only">
@@ -134,7 +135,7 @@ export function Rail({ onNavigate }: { onNavigate?: () => void }) {
             {query ? "No tasks match." : "Tasks you start show up here."}
           </p>
         ) : (
-          <ul className="space-y-px">
+          <ul className="space-y-0.5">
             {filtered.map((t) => {
               const href = `/t/${t.id}`;
               const active = pathname === href;
@@ -146,7 +147,7 @@ export function Rail({ onNavigate }: { onNavigate?: () => void }) {
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cx(
-                      "group flex h-9 items-center gap-2.5 rounded-full px-3 text-13 transition-colors duration-150",
+                      "group flex h-9 items-center gap-2.5 rounded-[9px] px-3 text-13 transition-colors duration-150",
                       active
                         ? "bg-surface text-fg shadow-[0_0_0_1px_var(--line)]"
                         : "text-fg-muted hover:bg-hover hover:text-fg",
@@ -169,7 +170,7 @@ export function Rail({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="shrink-0 border-t border-line px-3 py-2">
-        <ul className="space-y-px">
+        <ul className="space-y-0.5">
           {SECONDARY_NAV.map((item) => {
             const active = isActivePath(pathname, item.href);
             const Icon = item.icon;
@@ -180,13 +181,15 @@ export function Rail({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cx(
-                    "flex h-9 items-center gap-2.5 rounded-full px-3 text-13 transition-colors duration-150",
+                    "flex h-9 items-center gap-2.5 rounded-[9px] px-3 text-13 transition-colors duration-150",
                     active
-                      ? "bg-surface font-medium text-fg shadow-[0_0_0_1px_var(--line)]"
+                      ? "bg-accent-soft font-semibold text-accent"
                       : "text-fg-muted hover:bg-hover hover:text-fg",
                   )}
                 >
-                  <Icon className={active ? "text-fg" : "text-fg-faint"} />
+                  <Icon
+                    className={active ? "size-[17px] text-accent" : "size-[17px] text-fg-muted"}
+                  />
                   {item.label}
                 </Link>
               </li>
@@ -270,13 +273,14 @@ function AccountMenu() {
         <button
           {...p}
           type="button"
-          className="flex h-10 w-full items-center gap-2.5 rounded-[7px] px-2 text-left text-13 text-fg hover:bg-hover"
+          className="flex h-14 w-full items-center gap-2.5 rounded-[9px] px-2 text-left text-13 text-fg hover:bg-hover"
         >
-          <Monogram name={name} size={24} round />
-          <span className="min-w-0 flex-1 truncate">{name}</span>
-          <span className="tabular text-12 text-fg-faint" title="Spent today">
-            {todaySpend == null ? "" : formatCost(todaySpend)}
+          <Monogram name={name} size={32} round />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium">{name}</span>
+            <span className="block truncate text-12 text-fg-faint">{user?.email}</span>
           </span>
+          <ChevronsUpDown className="size-4 shrink-0 text-fg-faint" />
         </button>
       )}
     />

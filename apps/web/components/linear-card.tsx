@@ -55,12 +55,14 @@ export function LinearCard({
   }
 
   return (
-    <article className="overflow-hidden rounded-[16px] border border-line bg-surface">
-      <div className="flex flex-wrap items-start gap-4 p-5">
+    <article className="integration-card overflow-hidden rounded-[16px] border border-line bg-surface">
+      <div className="flex flex-wrap items-start gap-3 p-4 lg:p-5">
         <Monogram name="Linear" size={40} />
         <div className="min-w-0 flex-1">
-          <div className="font-serif text-[24px] leading-[1.1] text-fg">Linear</div>
-          <div className="mt-0.5 truncate text-13 text-fg-muted">
+          <div className="text-[17px] font-semibold leading-tight tracking-[-.025em] text-fg">
+            Linear
+          </div>
+          <div className="mt-1 text-13 wrap-anywhere text-fg-muted">
             {conn
               ? [conn.workspace && `${conn.workspace} workspace`, conn.name ?? conn.account]
                   .filter(Boolean)
@@ -112,11 +114,16 @@ export function LinearCard({
         <p className="px-5 pb-3 text-13 text-danger">{conn.lastError}</p>
       ) : null}
       {!linear.available ? (
-        <p className="border-t border-dashed border-line px-5 py-3.5 text-13 text-fg-muted">
-          This server has no Linear app yet. Whoever runs it creates an OAuth app in Linear and sets{" "}
-          <code className="font-mono text-12">LINEAR_CLIENT_ID</code> and{" "}
-          <code className="font-mono text-12">LINEAR_CLIENT_SECRET</code>.
-        </p>
+        <details className="border-t border-line bg-[var(--rail)] px-5 py-3 text-13 text-fg-muted">
+          <summary className="cursor-pointer text-12 font-medium hover:text-accent">
+            Server setup required
+          </summary>
+          <p className="mt-2 wrap-anywhere">
+            This server has no Linear app yet. Whoever runs it creates an OAuth app in Linear and
+            sets <code className="font-mono text-12">LINEAR_CLIENT_ID</code> and{" "}
+            <code className="font-mono text-12">LINEAR_CLIENT_SECRET</code>.
+          </p>
+        </details>
       ) : (
         <div className="border-t border-dashed border-line px-5 py-4">
           <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">

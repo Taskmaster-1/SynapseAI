@@ -1,11 +1,28 @@
 "use client";
 
 import { type Attachment, withAttachments } from "@synapse/core/ui";
-import { ArrowRight, Check, LoaderCircle, Repeat } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  CalendarClock,
+  CalendarDays,
+  CalendarRange,
+  Check,
+  GitPullRequest,
+  History,
+  ListTodo,
+  LoaderCircle,
+  Mail,
+  Repeat,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { ApprovalCompact } from "@/components/approval/approval-compact";
+import { Horizon } from "@/components/horizon";
 import { Composer, type ComposerHandle } from "@/components/task/composer";
 import { useAttachments } from "@/components/task/files";
 import { useToast } from "@/components/toast";
@@ -154,36 +171,46 @@ export default function HomePage() {
 
   return (
     <Page>
-      <section className="pt-2 md:pt-4">
-        <p className="eyebrow" suppressHydrationWarning>
-          {new Date().toLocaleDateString(undefined, {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-          })}
-        </p>
-        <h1
-          className="mt-3 font-serif text-[46px] leading-[0.98] tracking-[-0.025em] text-fg md:text-[64px]"
-          suppressHydrationWarning
-        >
-          {greeting()}
-          {name ? (
-            <>
-              , <span className="text-accent italic">{name}</span>
-            </>
-          ) : null}
-          .
-        </h1>
-        <div className="mt-4 text-14 text-fg-muted">
-          {tasks === null ? (
-            <Skeleton className="h-4 w-64" />
-          ) : (
-            <Summary needs={needs} running={running} spend={todaySpend} />
-          )}
+      <section className="briefing">
+        <Horizon compact />
+        <div className="relative">
+          <p
+            className="flex items-center gap-2 text-13 font-medium text-fg-muted"
+            suppressHydrationWarning
+          >
+            <CalendarDays className="size-4 text-accent" />
+            {new Date().toLocaleDateString(undefined, {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+            })}
+          </p>
+          <h1
+            className="mt-3 text-[clamp(32px,3.6vw,52px)] font-medium leading-[1.06] tracking-[-0.055em] text-fg"
+            suppressHydrationWarning
+          >
+            {greeting()}
+            {name ? (
+              <>
+                ,{" "}
+                <span className="ml-1 font-serif text-[1.18em] font-normal tracking-[-0.035em] text-accent italic">
+                  {name}
+                </span>
+              </>
+            ) : null}
+            .
+          </h1>
+          <div className="mt-2.5 text-13 text-fg-muted">
+            {tasks === null ? (
+              <Skeleton className="h-4 w-64" />
+            ) : (
+              <Summary needs={needs} running={running} spend={todaySpend} />
+            )}
+          </div>
         </div>
       </section>
 
-      <section className="mt-9">
+      <section className="relative">
         <Composer
           id="home-composer"
           handle={composer}
@@ -194,23 +221,42 @@ export default function HomePage() {
           onSend={() => void start(draft, attach.ready)}
           attach={attach}
           sending={sending}
-          placeholder="What should I take care of?"
+          placeholder="What would you like to get done?"
           autoFocus
-          footer="Attach photos, videos or any file. Anything that sends, changes or deletes waits for your OK."
+          footer={
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="size-3.5 text-accent" />
+              Approval rules apply
+            </span>
+          }
         />
-        <div className="mt-3 flex flex-wrap gap-2">
-          {suggestions.map((s) => (
-            <button
-              key={s}
-              type="button"
-              disabled={sending}
-              onClick={() => void start(s)}
-              className="inline-flex h-8 items-center rounded-full border border-line bg-surface px-3 text-13 text-fg-muted transition-colors duration-150 hover:border-line-strong hover:text-fg disabled:opacity-50"
-            >
-              {s}
-            </button>
-          ))}
-        </div>
+        <fieldset
+          key={conns.data ? "personalized" : "general"}
+          className="suggestions mt-4 flex min-w-0 flex-wrap gap-2"
+          aria-label="Suggested tasks"
+        >
+          {suggestions.map((s) => {
+            const [Icon, tone] = suggestionIcon(s);
+            return (
+              <button
+                key={s}
+                type="button"
+                disabled={sending}
+                onClick={() => {
+                  setDraft(s);
+                  composer.current?.focus();
+                }}
+                title={s}
+                aria-pressed={draft === s}
+                className="prompt-chip inline-flex min-h-9 max-w-full items-center gap-2 rounded-[10px] border border-line bg-surface px-3 py-1.5 text-left text-12 text-fg-muted disabled:opacity-50"
+              >
+                <Icon className={cx("size-4 shrink-0", tone)} />
+                <span className="truncate">{s}</span>
+                <ArrowUpRight className="suggestion-arrow size-3.5 shrink-0" />
+              </button>
+            );
+          })}
+        </fieldset>
       </section>
 
       {showGuide && steps ? (
@@ -224,7 +270,7 @@ export default function HomePage() {
       ) : null}
 
       {listed > 0 || !showGuide ? (
-        <section className="mt-14" aria-labelledby="needs-you">
+        <section className="mt-10" aria-labelledby="needs-you">
           <SectionTitle
             action={
               needs > 0 ? (
@@ -237,10 +283,10 @@ export default function HomePage() {
               ) : undefined
             }
           >
-            <span id="needs-you" className="inline-flex items-baseline gap-2.5">
-              Waiting for you
+            <span id="needs-you" className="inline-flex items-center gap-2.5">
+              Needs approval
               {needs > 0 ? (
-                <span className="tabular translate-y-[-4px] rounded-full bg-attention-soft px-2 py-0.5 font-sans text-12 font-medium text-attention">
+                <span className="tabular rounded-full bg-attention-soft px-2 py-0.5 font-sans text-12 font-medium text-attention">
                   {needs}
                 </span>
               ) : null}
@@ -253,7 +299,7 @@ export default function HomePage() {
               <span className="grid size-5 place-items-center rounded-full bg-ok-soft text-ok">
                 <Check className="size-3" strokeWidth={2.5} />
               </span>
-              Nothing to sign. Anything that sends, changes or deletes will wait here.
+              All clear. Requests for approval will appear here.
             </p>
           ) : (
             <ul className="space-y-2.5">
@@ -285,7 +331,7 @@ export default function HomePage() {
       ) : null}
 
       {hasTask || tasks === null || !showGuide ? (
-        <section className="mt-14" aria-labelledby="recent">
+        <section className="mt-10" aria-labelledby="recent">
           <SectionTitle
             action={
               hasTask ? (
@@ -298,7 +344,9 @@ export default function HomePage() {
               ) : undefined
             }
           >
-            <span id="recent">Recently</span>
+            <span id="recent" className="flex items-center gap-2">
+              <History className="size-[17px] text-fg-faint" /> Recent tasks
+            </span>
           </SectionTitle>
           {tasks === null ? (
             <TaskRowsSkeleton />
@@ -307,7 +355,7 @@ export default function HomePage() {
               Nothing yet. Your tasks will collect here, newest first.
             </p>
           ) : (
-            <ul className="divide-y divide-line overflow-hidden rounded-[16px] border border-line bg-surface">
+            <ul className="recent-list divide-y divide-line overflow-hidden rounded-[16px] border border-line bg-surface">
               {tasks.slice(0, 6).map((t) => (
                 <li key={t.id}>
                   <TaskRow task={t} />
@@ -319,7 +367,7 @@ export default function HomePage() {
       ) : null}
 
       {(list && list.length > 0) || !showGuide ? (
-        <section className="mt-14" aria-labelledby="scheduled">
+        <section className="mt-10" aria-labelledby="scheduled">
           <SectionTitle
             action={
               <Link
@@ -330,7 +378,10 @@ export default function HomePage() {
               </Link>
             }
           >
-            <span id="scheduled">Scheduled</span>
+            <span id="scheduled" className="flex items-center gap-2">
+              <CalendarClock className="size-[17px] text-fg-faint" />
+              Scheduled
+            </span>
           </SectionTitle>
           {!list ? (
             <TaskRowsSkeleton rows={1} />
@@ -351,6 +402,15 @@ export default function HomePage() {
   );
 }
 
+function suggestionIcon(text: string): [typeof Mail, string] {
+  if (/PRs|repo|github/i.test(text)) return [GitPullRequest, "text-[light-dark(#7552cf,#bba1ff)]"];
+  if (/calendar|meet/i.test(text)) return [CalendarRange, "text-accent"];
+  if (/inbox|mail|replies/.test(text)) return [Mail, "text-attention"];
+  if (/knowledge|policy/.test(text)) return [BookOpen, "text-ok"];
+  if (/plate|issue|task/.test(text)) return [ListTodo, "text-accent"];
+  return [Sparkles, "text-[light-dark(#bb4882,#ff99c6)]"];
+}
+
 function Summary({
   needs,
   running,
@@ -364,12 +424,15 @@ function Summary({
     {
       key: "needs",
       node: needs ? (
-        <span className="inline-flex items-center gap-1.5 font-medium text-attention">
+        <Link
+          href="/inbox"
+          className="inline-flex items-center gap-1.5 font-medium text-attention hover:underline"
+        >
           <span className="size-1.5 rounded-full bg-attention" />
-          {plural(needs, "thing")} {needs === 1 ? "needs" : "need"} you
-        </span>
+          {plural(needs, "action")} awaiting approval
+        </Link>
       ) : (
-        "Nothing needs you"
+        "All caught up"
       ),
     },
   ];
@@ -386,13 +449,17 @@ function Summary({
   if (spend != null)
     parts.push({
       key: "spend",
-      node: <span className="tabular">{formatCost(spend)} spent today</span>,
+      node: (
+        <Link href="/activity" className="tabular hover:text-accent">
+          {formatCost(spend)} spent today
+        </Link>
+      ),
     });
   return (
-    <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+    <p className="flex flex-col flex-wrap items-start gap-x-2.5 gap-y-1 sm:flex-row sm:items-center">
       {parts.map((p, i) => (
         <span key={p.key} className="inline-flex items-center gap-2.5">
-          {i > 0 ? <span className="text-fg-faint">·</span> : null}
+          {i > 0 ? <span className="hidden text-fg-faint sm:inline">·</span> : null}
           {p.node}
         </span>
       ))}
@@ -405,8 +472,8 @@ function Summary({
 const ink = { color: "var(--ink)" } as CSSProperties;
 /** Fields stay paper-coloured in both themes, so shared bits inside render the light way. */
 const lightScope = {
-  "--surface": "#fffdf8",
-  "--fg": "#15140f",
+  "--surface": "#ffffff",
+  "--fg": "#131e34",
   "--mono-mix": "22%",
 } as CSSProperties;
 
@@ -522,7 +589,7 @@ function FirstRunGuide({
           body: "It reads your recent sent mail once and keeps a short description, so drafts sound like you.",
           art: (
             <span
-              className="rounded-[10px] bg-[#fffdf8] px-3 py-1.5 font-serif text-[18px] italic shadow-[0_6px_16px_-8px_rgb(21_20_15/0.45)]"
+              className="rounded-[10px] bg-[#ffffff] px-3 py-1.5 font-serif text-[18px] italic shadow-[0_6px_16px_-8px_rgb(21_20_15/0.45)]"
               style={ink}
             >
               Cheers, A.
@@ -546,7 +613,7 @@ function FirstRunGuide({
           body: "Pick a ready-made one, like a morning brief or reply drafts, and edit it to taste.",
           art: (
             <div
-              className="flex items-center gap-2 rounded-[10px] bg-[#fffdf8] py-1.5 pr-3 pl-2.5 shadow-[0_6px_16px_-8px_rgb(21_20_15/0.45)]"
+              className="flex items-center gap-2 rounded-[10px] bg-[#ffffff] py-1.5 pr-3 pl-2.5 shadow-[0_6px_16px_-8px_rgb(21_20_15/0.45)]"
               style={ink}
             >
               <Repeat className="size-3.5 opacity-60" />
@@ -587,7 +654,7 @@ function FirstRunGuide({
   };
 
   return (
-    <section className="mt-14" aria-labelledby="guide-h">
+    <section className="mt-10" aria-labelledby="guide-h">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div>
           <p className="eyebrow">
@@ -595,16 +662,21 @@ function FirstRunGuide({
           </p>
           <h2
             id="guide-h"
-            className="mt-2 font-serif text-[32px] leading-[1.02] tracking-[-0.015em] text-fg md:text-[38px]"
+            className="mt-2 text-[23px] font-semibold leading-tight tracking-[-0.035em] text-fg"
           >
-            {words[steps.length]} steps to your first <span className="italic">sign-off</span>.
+            {words[steps.length]} steps to your first approval
           </h2>
         </div>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onHide}>
           Hide guide
         </button>
       </div>
-      <ol className={cx("grid gap-3", steps.length === 4 ? "sm:grid-cols-2" : "md:grid-cols-3")}>
+      <ol
+        className={cx(
+          "guide-list grid gap-3",
+          steps.length === 4 ? "sm:grid-cols-2" : "md:grid-cols-3",
+        )}
+      >
         {steps.map((step, i) => {
           const c = content(step.id, step.done);
           return (
@@ -648,14 +720,14 @@ function GuideStep({
   return (
     <li
       className={cx(
-        "relative flex flex-col overflow-hidden rounded-[18px] p-5 transition-[opacity,box-shadow] duration-200",
+        "guide-step relative flex flex-col overflow-hidden rounded-[18px] p-5 transition-[opacity,box-shadow] duration-200",
         next && "shadow-[var(--slip-shadow)]",
       )}
       style={{ background: field, ...ink, ...lightScope }}
       aria-current={next ? "step" : undefined}
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="font-serif text-[52px] leading-[0.8] italic">{n}</span>
+        <span className="text-[30px] font-medium leading-none tracking-tight">{n}</span>
         <span
           className="mt-1 font-mono text-[10.5px] font-medium tracking-[0.14em] uppercase"
           style={{ opacity: 0.65 }}
@@ -667,7 +739,7 @@ function GuideStep({
       <div aria-hidden="true" className="my-5 flex h-10 items-center">
         {art}
       </div>
-      <h3 className="font-serif text-[23px] leading-[1.05] tracking-[-0.01em]">
+      <h3 className="text-[19px] font-semibold leading-tight tracking-[-0.025em]">
         {done ? <span className="sr-only">Done: </span> : null}
         {title}
       </h3>
@@ -691,7 +763,7 @@ function GuideStep({
 function DoneLine({ children }: { children: ReactNode }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-2 text-13 font-medium">
-      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#15140f] text-[#f4f1ea]">
+      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#131e34] text-[#ffffff]">
         <Check className="size-3" strokeWidth={2.75} />
       </span>
       <span className="truncate">{children}</span>
@@ -700,7 +772,7 @@ function DoneLine({ children }: { children: ReactNode }) {
 }
 
 const inkPill =
-  "group inline-flex h-9 items-center gap-1.5 rounded-full bg-[#15140f] px-4 text-13 font-medium text-[#f4f1ea] transition-colors duration-150 hover:bg-[#2b36b8]";
+  "group inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-[#131e34] px-4 text-13 font-medium text-white transition-colors duration-150 hover:bg-[#2b36b8]";
 
 function InkLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -811,7 +883,9 @@ function ScheduleTicket({ automation: a }: { automation: Automation }) {
       )}
     >
       <span className="flex w-[86px] shrink-0 flex-col justify-center border-r border-dashed border-line-strong bg-sunken/60 px-3 py-3 text-center">
-        <span className="tabular font-serif text-[24px] leading-none text-fg">{at ?? "—"}</span>
+        <span className="tabular text-[19px] font-semibold tracking-tight text-fg">
+          {at ?? "—"}
+        </span>
         <span className="mt-1 truncate font-mono text-[10px] tracking-[0.1em] text-fg-faint uppercase">
           {at ? when : "Custom"}
         </span>

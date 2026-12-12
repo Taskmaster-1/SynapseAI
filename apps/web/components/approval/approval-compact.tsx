@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/toast";
 import { EffectPill, Monogram } from "@/components/ui";
 import { ApiError, type Approval, api, errorMessage } from "@/lib/api";
-import { cx, formatDateTime, formatRelative, splitToolName } from "@/lib/format";
+import { cx, formatDateTime, formatRelative, toolDisplaySource } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { approvalTitle, MiniStamp } from "./approval-card";
 import { useExpiresIn } from "./signals";
@@ -37,7 +37,7 @@ export function ApprovalCompact({
   const [undone, setUndone] = useState(false);
   const left = useTimeLeft(undo?.executeAfter);
   const settle = useRef<(() => void) | null>(null);
-  const { source } = splitToolName(a.name);
+  const source = toolDisplaySource(a.name);
   const { user } = useWorkspace();
   const signedByMe = !!user && a.signoffs?.first?.id === user.id;
   const expires = useExpiresIn(a.expiresAt);
@@ -101,17 +101,17 @@ export function ApprovalCompact({
   }
 
   return (
-    <div className="slip relative flex flex-col gap-3 py-3.5 pr-4 pl-5 sm:flex-row sm:items-center">
+    <div className="slip compact-approval relative flex flex-col gap-3 py-4 pr-4 pl-5 sm:flex-row sm:items-center">
       <span
         aria-hidden="true"
         className="absolute top-3.5 bottom-3.5 left-0 w-[3px] rounded-r-full bg-attention"
       />
       <div className={cx("flex min-w-0 flex-1 items-start gap-3", stamped && "opacity-50")}>
         <span className="mt-1">
-          <Monogram name={source ?? "Synapse"} size={22} />
+          <Monogram name={source ?? "Synapse"} size={34} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-serif text-[20px] leading-tight text-fg">
+          <p className="truncate text-14 font-semibold leading-tight tracking-[-0.015em] text-fg">
             {approvalTitle(a.preview, a.name)}
           </p>
           <p className="mt-1 flex min-w-0 items-center gap-2 text-12 text-fg-muted">

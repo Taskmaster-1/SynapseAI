@@ -1,0 +1,778 @@
+/* Synapse's ridgelines. The sun and flock move in independent layers. */
+.horizon {
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(320px, 30vw, 510px);
+  pointer-events: none;
+  overflow: hidden;
+}
+.horizon svg {
+  display: block;
+}
+.horizon-compact {
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: 48%;
+  mask-image: linear-gradient(to right, transparent, #000 42%);
+}
+.ridge-light {
+  stroke-dasharray: 1 70 28 380 6 55 1 230;
+  opacity: 0.85;
+}
+.ridge {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+@keyframes tracing {
+  to {
+    stroke-dashoffset: -771;
+  }
+}
+@keyframes drift-over {
+  from {
+    translate: -22px 5px;
+  }
+  to {
+    translate: 18px -4px;
+  }
+}
+@keyframes sunrise {
+  from {
+    opacity: 0;
+    translate: 0 32px;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes draw-tab {
+  from {
+    scale: 0.25 1;
+    opacity: 0;
+  }
+}
+@keyframes swell {
+  to {
+    transform: scale(1.025, 1.04);
+  }
+}
+@keyframes bar-rise {
+  from {
+    scale: 1 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flight {
+    animation: drift-over 13s ease-in-out infinite alternate;
+  }
+  .daylight {
+    animation: sunrise 1.5s var(--ease-out) both;
+  }
+  .ridge-light {
+    animation: tracing 26s linear infinite;
+  }
+  .ridge:nth-child(even) .ridge-light {
+    animation-direction: reverse;
+    animation-duration: 34s;
+  }
+  .ridge-3,
+  .ridge-5 {
+    animation: swell 10s ease-in-out infinite alternate;
+  }
+  .ridge-5 {
+    animation-delay: -5s;
+  }
+  .page-content > :is(header, section, ul, div),
+  .task-surface,
+  .inbox-surface,
+  .panel-enter,
+  .auth-content {
+    animation: settle 380ms var(--ease-out) backwards;
+  }
+  .page-content > :nth-child(2) {
+    animation-delay: 45ms;
+  }
+  .page-content > :nth-child(3) {
+    animation-delay: 90ms;
+  }
+  .page-content > :nth-child(4) {
+    animation-delay: 135ms;
+  }
+  .page-content > :nth-child(5) {
+    animation-delay: 170ms;
+  }
+  .recent-list li,
+  .directory-list li,
+  .guide-step,
+  .skill-tile {
+    animation: settle 350ms var(--ease-out) backwards;
+  }
+  :is(.recent-list, .directory-list, .guide-list, .skill-list) > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+  :is(.recent-list, .directory-list, .guide-list, .skill-list) > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+  :is(.recent-list, .directory-list, .guide-list, .skill-list) > :nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .view-tabs button[aria-selected="true"]::after {
+    animation: draw-tab 0.28s var(--ease-out);
+  }
+  .usage-bar {
+    animation: bar-rise 0.44s var(--ease-out) backwards;
+    transform-origin: bottom;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-rise,
+  .landing-line > span,
+  .landing-stamp-in,
+  .stamp-in,
+  .brand-animated * {
+    animation: none;
+  }
+}
+.side-nav .btn-primary .kbd {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+}
+.btn svg,
+.prompt-chip svg,
+.side-nav a svg {
+  transition: transform 0.24s var(--ease-spring);
+}
+
+.side-nav a[aria-current="page"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.view-tabs button {
+  position: relative;
+  border-color: transparent;
+}
+.view-tabs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  bottom: -2px;
+  inset-inline: 0;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.briefing {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: 12px 0 38px;
+  margin-bottom: -10px;
+  border-radius: 0 20px 0 0;
+  overflow-wrap: anywhere;
+}
+.briefing .horizon-compact {
+  mask-image:
+    linear-gradient(90deg, transparent 1%, #000 48%),
+    linear-gradient(0deg, #000 70%, transparent 100%);
+  mask-composite: intersect;
+  z-index: -1;
+  background: linear-gradient(0deg, light-dark(#dceaff, #233461), transparent);
+}
+
+.composer {
+  --tw-shadow: 0 8px 24px -9px rgb(36 65 126 / 0.15), 0 2px 4px rgb(40 60 99 / 0.04);
+}
+.composer:focus-within {
+  --tw-shadow:
+    0 10px 30px -12px rgb(36 78 200 / 0.22),
+    0 0 0 4px color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.composer textarea:focus-visible {
+  outline: none;
+}
+
+.composer button[type="submit"]:disabled {
+  opacity: 0.72;
+}
+
+.compact-approval {
+  background: linear-gradient(
+    95deg,
+    color-mix(in srgb, var(--attention-soft) 45%, var(--surface)),
+    var(--surface) 58%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--attention) 22%, var(--line)),
+    0 4px 12px -8px #995b2636;
+}
+:is(.directory-list article, .skill-tile, .guide-step, .interactive-card) {
+  transition:
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    translate 0.25s var(--ease-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.directory-list article, .skill-tile, .guide-step, .interactive-card):hover {
+    translate: 0 -2px;
+    box-shadow: 0 12px 32px -18px #173d833a;
+    border-color: var(--line-strong);
+  }
+}
+@media (max-width: 1023px) {
+  .briefing .horizon-compact {
+    width: 42%;
+    opacity: 0.84;
+  }
+  .side-nav [aria-label="Tasks"] a span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .briefing {
+    padding: 6px 0 28px;
+  }
+  .briefing .horizon-compact {
+    width: 53%;
+    height: 84%;
+    top: auto;
+    mask-image: linear-gradient(90deg, transparent 15%, #000 86%);
+    opacity: 0.53;
+  }
+  .briefing h1 {
+    max-width: 95%;
+  }
+  .home-composer textarea {
+    font-size: 16px;
+  }
+  .home-composer {
+    padding-inline: 9px;
+  }
+  .compact-approval > :nth-child(3) {
+    padding-left: 46px;
+  }
+  .input {
+    font-size: 16px;
+  }
+}
+@media (max-height: 740px) {
+  .side-nav > :first-child {
+    height: 56px;
+  }
+  .side-nav nav[aria-label="Main"] a {
+    height: 32px;
+  }
+}
+
+/* Public site and account entry */
+.welcome-hero {
+  padding-block: clamp(44px, 6.2vh, 84px) 60px;
+  background: linear-gradient(180deg, #fff 22%, #f2f8ff 68%, #d9e9ff);
+}
+.welcome-hero .horizon {
+  height: clamp(375px, 33vw, 600px);
+}
+.hero-title {
+  margin: 22px 0 20px;
+  font-size: clamp(42px, 6.5vw, 94px);
+  line-height: 1.025;
+  letter-spacing: -0.065em;
+  font-weight: 530;
+}
+.hero-title .font-serif {
+  font-size: 1.15em;
+  letter-spacing: -0.035em;
+  padding-bottom: 0.11em;
+  margin-bottom: -0.11em;
+}
+.hero-title .landing-line + .landing-line > span {
+  --d: 110ms;
+  padding-inline: 0.1em;
+}
+.welcome-hero p.landing-rise {
+  --d: 200ms;
+}
+.hero-actions {
+  --d: 260ms;
+  margin-top: 26px;
+}
+.action-demo {
+  position: relative;
+  --d: 350ms;
+  margin-top: 46px;
+  background: white;
+  box-shadow:
+    0 24px 55px -20px #0b389648,
+    0 3px 8px #142e5a0a,
+    0 0 0 1px #6987b928,
+    0 0 0 7px #ffffff55;
+  border-radius: 20px;
+}
+.demo-content {
+  animation: settle 0.3s var(--ease-out);
+}
+.demo-approved {
+  animation: m-pop 0.38s var(--ease-spring);
+}
+.signal {
+  animation: signal 2.6s infinite;
+}
+@keyframes signal {
+  0%,
+  15% {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  75%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+/* Keep the sample approval controls in view on shorter laptop displays. */
+@media (min-width: 1024px) and (max-height: 890px) {
+  .welcome-hero {
+    padding-block: clamp(20px, 20vh - 124px, 54px) 38px;
+  }
+  .welcome-hero .horizon {
+    height: min(33vw, 51vh);
+  }
+  .hero-title {
+    font-size: clamp(60px, min(6.5vw, 15vh - 45px), 92px);
+    margin-block: 16px 14px;
+  }
+  .hero-actions {
+    margin-top: 20px;
+  }
+  .action-demo {
+    margin-top: 32px;
+  }
+  .demo-content {
+    padding-block: 14px;
+  }
+  .demo-content :is(.demo-copy, textarea) {
+    min-height: 68px;
+    margin-block: 13px;
+  }
+}
+.trust-intro,
+.auth-aside {
+  background: linear-gradient(#fff, #f0f6ff 80%, #e1eeff);
+}
+.trust-intro .horizon {
+  width: min(42%, 740px);
+  height: min(28vw, 400px);
+  top: auto;
+}
+.auth-aside .horizon {
+  z-index: -1;
+  height: 55%;
+  opacity: 0.84;
+}
+.auth-aside .horizon svg {
+  width: 195%;
+  margin-left: -95%;
+}
+.auth-aside .landing-slip {
+  box-shadow:
+    0 0 0 1px #172c5112,
+    0 25px 65px -15px #21498d38;
+}
+@media (max-width: 1023px) {
+  .trust-intro .horizon {
+    opacity: 0.33;
+  }
+  .welcome-hero .horizon {
+    height: 35vw;
+  }
+}
+@media (max-width: 639px) {
+  .welcome-hero {
+    padding-bottom: 36px;
+    padding-top: 38px;
+  }
+  .hero-title {
+    font-size: clamp(32px, 10.4vw, 62px);
+    margin-top: 24px;
+  }
+  .welcome-hero .hero-actions a {
+    padding-inline: 14px;
+    height: 43px;
+    font-size: 14px;
+  }
+  .action-demo {
+    margin-top: 88px;
+    border-radius: 16px;
+  }
+  .action-demo fieldset {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .action-demo fieldset button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .action-demo fieldset + span {
+    display: flex;
+    position: absolute;
+    top: -31px;
+    left: 4px;
+    color: var(--fg);
+  }
+  .trust-intro .horizon {
+    display: none;
+  }
+  .auth-content {
+    justify-content: start;
+    padding-top: 54px;
+  }
+}
+@media (max-width: 370px) {
+  .action-demo fieldset button {
+    padding-inline: 4px;
+  }
+  .action-demo .btn {
+    font-size: 12px;
+  }
+  .action-demo .btn-ghost svg {
+    display: none;
+  }
+  .landing header .brand {
+    font-size: 16px;
+  }
+}
+
+.integration-card > div:first-child > div:last-child {
+  flex-wrap: wrap;
+}
+.integration-card > div:first-child > div:nth-child(2) {
+  flex-basis: 180px;
+}
+.integration-card > div:first-child {
+  align-items: center;
+}
+.integration-card:has(ul) {
+  grid-column: 1 / -1;
+}
+.upload-glyph {
+  transition: transform 0.3s var(--ease-spring);
+}
+button:hover > .upload-glyph {
+  transform: translateY(-3px);
+}
+.skill-tile:nth-child(3n + 2) .skill-icon {
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+.skill-tile:nth-child(3n) .skill-icon {
+  color: var(--attention);
+  background: var(--attention-soft);
+}
+@media (max-width: 639px) {
+  .welcome-hero .horizon {
+    height: 410px;
+  }
+  .welcome-hero .horizon svg {
+    width: 315%;
+    margin-left: -203%;
+  }
+  .briefing h1 {
+    line-height: 1.15;
+  }
+  .briefing .horizon-compact {
+    opacity: 0.32;
+  }
+  .integration-card > div:first-child > div:last-child {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+  .compact-approval p:first-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .compact-approval p:nth-child(2) {
+    flex-wrap: wrap;
+  }
+  .compact-approval p:nth-child(2) a {
+    max-width: 100%;
+  }
+}
+
+.mobile-tabs a[aria-current="page"] svg {
+  fill: var(--accent-soft);
+}
+.side-nav a:hover svg:not(.brand svg) {
+  transform: scale(1.08);
+}
+.side-nav button.btn-primary:hover > svg {
+  transform: rotate(90deg);
+}
+.composer button[type="submit"]:not(:disabled):hover svg {
+  transform: translateY(-2px);
+}
+
+/* Coordinated illustration and feedback for workspace sections. */
+.section-art {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 74px;
+  aspect-ratio: 1;
+}
+.section-art > :is(.art-front, .art-page, .art-badge) {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  color: white;
+  border-radius: 27%;
+  border: 1px solid #ffffff70;
+  box-shadow:
+    inset 0 2px 2px #ffffff3b,
+    0 5px 9px -4px #1a30653d;
+}
+.art-front,
+.art-page {
+  inset: 12% 18% 12% 7%;
+}
+.art-front {
+  rotate: -9deg;
+  transition: rotate 0.36s var(--ease-spring);
+}
+.art-page {
+  rotate: 13deg;
+  translate: 10% -5%;
+  opacity: 0.44;
+}
+.art-badge {
+  width: 40%;
+  aspect-ratio: 1;
+  right: 1%;
+  bottom: 3%;
+  rotate: 12deg;
+}
+.inbox-surface .section-art {
+  width: 45px;
+}
+.integration-card {
+  display: flex;
+  flex-direction: column;
+}
+.integration-card details {
+  margin-top: auto;
+}
+.spend-card {
+  background: linear-gradient(130deg, var(--accent-soft), var(--surface));
+}
+.spend-card dd {
+  color: var(--accent);
+}
+.page-head .eyebrow {
+  color: var(--fg-muted);
+}
+.prompt-chip {
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    translate 0.22s var(--ease-out),
+    color 0.18s;
+}
+.prompt-chip:hover,
+.prompt-chip[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.suggestion-arrow {
+  opacity: 0.5;
+}
+.prompt-chip:hover .suggestion-arrow {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+.workspace .btn-primary,
+.landing .btn-primary {
+  background-image: linear-gradient(115deg, #ffffff10, transparent 55%, #6024ec22);
+}
+.welcome-hero p {
+  text-wrap: balance;
+}
+.horizon .moonlight {
+  display: none;
+}
+:root[data-theme="dark"] .briefing {
+  --moon: block;
+  --sun: none;
+  --hills: brightness(0.7) saturate(1.45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .briefing {
+    --moon: block;
+    --sun: none;
+    --hills: brightness(0.7) saturate(1.45);
+  }
+}
+.briefing .moonlight {
+  display: var(--moon, none);
+}
+.briefing .daylight,
+.briefing .flight {
+  display: var(--sun, block);
+}
+.briefing .ridge {
+  filter: var(--hills, none);
+}
+@keyframes tile-arrive {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+    rotate: -28deg;
+    scale: 0.6;
+  }
+}
+@keyframes bob {
+  to {
+    translate: 0 -4px;
+    rotate: 5deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art-front {
+    animation: tile-arrive 0.55s var(--ease-spring) backwards;
+  }
+  .art-badge {
+    animation:
+      tile-arrive 0.4s var(--ease-spring) 0.15s backwards,
+      bob 3s ease-in-out 0.6s infinite alternate;
+  }
+  .page-head:hover .art-front {
+    rotate: -3deg;
+  }
+  .prompt-chip:hover {
+    translate: 0 -2px;
+  }
+  .tool-tile {
+    transition:
+      rotate 0.3s var(--ease-spring),
+      scale 0.3s var(--ease-spring);
+  }
+  :is(.directory-list article, .integration-card, .compact-approval):hover .tool-tile {
+    rotate: -6deg;
+    scale: 1.06;
+  }
+  .skill-icon {
+    transition: rotate 0.4s var(--ease-spring);
+  }
+  .skill-tile:hover .skill-icon {
+    rotate: -8deg;
+  }
+  .mobile-tabs [aria-current="page"] svg {
+    animation: m-pop 0.26s var(--ease-spring);
+  }
+}
+@media (max-width: 1023px) {
+  .section-art {
+    width: 56px;
+  }
+  .page-head > div:first-child {
+    gap: 16px;
+  }
+  .suggestions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding: 4px 1px 8px;
+    scroll-snap-type: x proximity;
+  }
+  .prompt-chip {
+    max-width: min(89%, 340px);
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 639px) {
+  .page-head {
+    margin-bottom: 24px;
+  }
+  .page-head h1 {
+    font-size: clamp(23px, 6.6vw, 32px);
+  }
+  .section-art {
+    width: 49px;
+  }
+  .page-head > p {
+    margin-top: 12px;
+  }
+  .briefing h1 {
+    font-size: clamp(25px, 7.6vw, 32px);
+  }
+  .briefing .horizon-compact {
+    width: 42%;
+    opacity: 0.64;
+  }
+  .briefing .relative > div {
+    max-width: 76%;
+  }
+  .briefing .relative > div p {
+    font-size: 12.5px;
+  }
+}
+
+/* The live example changes the landscape along with the selected app. */
+.welcome-hero:has([data-example="Calendar"]) {
+  --sky-hue: -54deg;
+  --demo-color: #097865;
+  --demo-soft: #e2f8ef;
+}
+.welcome-hero:has([data-example="Slack"]) {
+  --sky-hue: 42deg;
+  --demo-color: #7540c2;
+  --demo-soft: #f1eafd;
+}
+.welcome-hero:has([data-mode="approved"]) {
+  --sky-hue: -70deg;
+  --demo-color: #097865;
+  --demo-soft: #e2f8ef;
+}
+.welcome-hero .ridge {
+  filter: hue-rotate(var(--sky-hue, 0deg));
+  transition: filter 0.82s var(--ease-out);
+}
+.action-demo {
+  --accent: var(--demo-color, #315de3);
+  --accent-soft: var(--demo-soft, #eaf0ff);
+  --accent-hover: color-mix(in srgb, var(--accent), black 12%);
+}
+.demo-copy {
+  transition:
+    background 0.28s,
+    color 0.28s;
+}
+.action-demo[data-mode="approved"] .demo-copy {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.auth-form .horizon {
+  z-index: -1;
+  height: 135px;
+  mask-image: linear-gradient(0deg, black, transparent);
+}
+@media (max-width: 1023px) {
+  .auth-form {
+    padding-bottom: max(72px, 10vh);
+  }
+  .auth-content {
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .action-demo fieldset button svg {
+    transition: scale 0.28s var(--ease-spring);
+  }
+  .action-demo fieldset button:hover svg {
+    scale: 1.15;
+  }
+  .demo-approved .confirmation-icon {
+    animation: brand-node 0.65s var(--ease-spring);
+  }
+}

@@ -1,9 +1,27 @@
 "use client";
 
 import type { Effect, RunStatus, ToolCallStatus } from "@synapse/core";
-import { Check, CircleQuestionMark, CircleSlash, LoaderCircle, ShieldAlert, X } from "lucide-react";
+import {
+  Blocks,
+  CalendarDays,
+  Check,
+  CircleDot,
+  CircleQuestionMark,
+  CircleSlash,
+  Cloud,
+  FileSpreadsheet,
+  GitBranch,
+  Hash,
+  LoaderCircle,
+  Mail,
+  MessageSquare,
+  NotebookText,
+  ShieldAlert,
+  X,
+} from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { cx } from "@/lib/format";
+import { SectionArt, type SectionKind } from "./section-art";
 
 // ---------- Brand ----------
 
@@ -24,26 +42,27 @@ export function BrandGlyph({
       className={cx("size-5 overflow-visible", animated && "brand-animated", className)}
       aria-hidden="true"
     >
+      <rect width="20" height="20" rx="6" fill="var(--accent)" />
       <path
         className="brand-stroke"
-        d="M4.4 11.6 8.3 15.3 15.6 6.7"
+        d="M4.4 10.5 8.5 14.4 15.6 5.9"
         pathLength={1}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.3"
+        stroke="var(--on-accent)"
+        strokeWidth="1.7"
         strokeLinecap="round"
         strokeLinejoin="round"
+        fill="none"
       />
-      <circle className="brand-start" cx="4.4" cy="11.6" r="2.3" fill="currentColor" />
-      <circle className="brand-spark" cx="15.6" cy="6.7" r="2.6" fill="var(--accent)" />
+      <circle className="brand-start" cx="4.4" cy="10.5" r="1.65" fill="var(--on-accent)" />
+      <circle className="brand-spark" cx="15.6" cy="5.9" r="1.85" fill="var(--on-accent)" />
     </svg>
   );
 }
 
 export function Brand({ animated = false }: { animated?: boolean }) {
   return (
-    <span className="brand inline-flex items-center gap-2 text-[15px] font-medium tracking-[-0.01em] text-fg">
-      <BrandGlyph animated={animated} />
+    <span className="brand inline-flex items-center gap-2 text-[19px] font-semibold tracking-[-0.05em] text-fg">
+      <BrandGlyph animated={animated} className="size-7" />
       Synapse
     </span>
   );
@@ -227,7 +246,20 @@ function hueOf(name: string) {
   return MONO_HUES[h % MONO_HUES.length]!;
 }
 
-/** Connection tile: first letter on a tinted square. No third-party logos. */
+// Recognizable app functions, with an initial fallback for custom servers.
+const toolGlyphs: Record<string, [typeof Mail, string]> = {
+  gmail: [Mail, "#df463a"],
+  google: [Blocks, "#3380f1"],
+  calendar: [CalendarDays, "#3164f2"],
+  slack: [Hash, "#9d3fba"],
+  github: [GitBranch, "#3f4771"],
+  linear: [CircleDot, "#7354ee"],
+  "linear (mcp)": [CircleDot, "#7354ee"],
+  drive: [Cloud, "#0c9c73"],
+  sheets: [FileSpreadsheet, "#118b58"],
+  notion: [NotebookText, "#434863"],
+  intercom: [MessageSquare, "#097ddb"],
+};
 export function Monogram({
   name,
   size = 20,
@@ -240,6 +272,26 @@ export function Monogram({
   className?: string;
 }) {
   const hue = hueOf(name.toLowerCase());
+  const key = name.toLowerCase();
+  const glyph = Object.hasOwn(toolGlyphs, key) ? toolGlyphs[key] : undefined;
+  if (glyph) {
+    const [Icon, tint] = glyph;
+    return (
+      <span
+        className={cx("tool-tile inline-grid shrink-0 place-items-center", className)}
+        aria-hidden="true"
+        style={{
+          width: size,
+          height: size,
+          borderRadius: round ? 999 : Math.round(size * 0.28),
+          background: `color-mix(in srgb,${tint} 14%,var(--surface))`,
+          color: `color-mix(in srgb,${tint} 76%,var(--fg))`,
+        }}
+      >
+        <Icon style={{ width: size * 0.58, height: size * 0.58 }} strokeWidth={2.1} />
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden="true"
@@ -439,7 +491,7 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       aria-label={label}
-      className={cx("flex gap-5 border-b border-line", className)}
+      className={cx("view-tabs flex gap-5 border-b border-line", className)}
     >
       {tabs.map((t) => {
         const on = t.value === value;
@@ -455,12 +507,15 @@ export function Tabs<T extends string>({
               const i = tabs.findIndex((x) => x.value === value);
               const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]!;
               onChange(n.value);
+              e.currentTarget.parentElement
+                ?.querySelectorAll("button")
+                [(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]?.focus();
             }}
             className={cx(
               "-mb-px inline-flex items-center",
               tall ? "h-14" : "h-10",
               "gap-1.5 border-b-2 text-13 font-medium transition-colors duration-150",
-              on ? "border-fg text-fg" : "border-transparent text-fg-muted hover:text-fg",
+              on ? "border-accent text-accent" : "border-transparent text-fg-muted hover:text-fg",
             )}
           >
             {t.label}
@@ -477,11 +532,13 @@ export function Tabs<T extends string>({
 // ---------- Layout bits ----------
 
 export function PageHeader({
+  art,
   title,
   description,
   actions,
   eyebrow,
 }: {
+  art: SectionKind;
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
@@ -489,19 +546,24 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <header className="mb-10 border-b border-line pb-7">
-      {eyebrow ? <p className="eyebrow mb-3">{eyebrow}</p> : null}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-0 flex-1 basis-72">
-          <h1 className="font-serif text-[42px] leading-[0.98] tracking-[-0.02em] text-fg md:text-[56px]">
-            {title}
-          </h1>
-          {description ? (
-            <p className="mt-3 max-w-[34rem] text-14 text-fg-muted">{description}</p>
-          ) : null}
+    <header className="page-head mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="flex min-w-0 flex-1 basis-80 items-center gap-3 sm:gap-5">
+          <SectionArt kind={art} />
+          <div className="min-w-0">
+            {eyebrow ? <p className="eyebrow mb-1.5 text-accent">{eyebrow}</p> : null}
+            <h1 className="text-[clamp(27px,3vw,38px)] font-semibold leading-[1.1] tracking-[-0.045em] text-fg">
+              {title}
+            </h1>
+          </div>
         </div>
-        {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+        {actions ? (
+          <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>
+        ) : null}
       </div>
+      {description ? (
+        <p className="mt-4 max-w-[44rem] text-13 text-fg-muted">{description}</p>
+      ) : null}
     </header>
   );
 }
@@ -512,8 +574,8 @@ export function Page({ children, wide = false }: { children: ReactNode; wide?: b
     <div className="scroll-thin h-full overflow-y-auto">
       <div
         className={cx(
-          "mx-auto w-full px-4 pt-8 pb-20 md:px-8 md:pt-14",
-          wide ? "max-w-[1040px]" : "max-w-[760px]",
+          "page-content mx-auto w-full px-5 pt-6 pb-16 md:px-8 md:pt-10 lg:px-12 lg:pt-12",
+          wide ? "max-w-[1152px]" : "max-w-[980px]",
         )}
       >
         {children}
@@ -524,8 +586,8 @@ export function Page({ children, wide = false }: { children: ReactNode; wide?: b
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-end justify-between gap-3 border-b border-line pb-2.5">
-      <h2 className="font-serif text-[24px] leading-none tracking-[-0.01em] text-fg">{children}</h2>
+    <div className="mb-3.5 flex items-center justify-between gap-3">
+      <h2 className="text-[18px] font-semibold leading-6 tracking-[-0.03em] text-fg">{children}</h2>
       {action}
     </div>
   );
@@ -606,12 +668,19 @@ export function EmptyState({
   return (
     <div
       className={cx(
-        "flex flex-col items-center rounded-[18px] bg-sunken/70 text-center",
-        compact ? "px-5 py-8" : "px-6 py-14",
+        "flex flex-col items-center rounded-[18px] border border-dashed border-line-strong bg-[var(--rail)] text-center",
+        compact ? "px-5 py-6" : "px-6 py-14",
       )}
     >
       {icon ? <div className="mb-3 text-fg-faint">{icon}</div> : null}
-      <p className={cx("font-serif text-fg", compact ? "text-[26px]" : "text-[34px]")}>{title}</p>
+      <p
+        className={cx(
+          "font-semibold tracking-[-.025em] text-fg",
+          compact ? "text-[19px]" : "text-[24px]",
+        )}
+      >
+        {title}
+      </p>
       {children ? <p className="mt-1.5 max-w-sm text-14 text-fg-muted">{children}</p> : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>

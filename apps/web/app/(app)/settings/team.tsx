@@ -75,7 +75,9 @@ function CreateTeam({ onCreated }: { onCreated: (info: WorkspaceInfo) => void })
   return (
     <div className="space-y-8">
       <div className="rounded-[16px] bg-sunken/70 px-5 py-5">
-        <p className="font-serif text-[24px] leading-tight text-fg">Work as a team</p>
+        <p className="text-[18px] font-semibold leading-tight tracking-tight text-fg">
+          Work as a team
+        </p>
         <p className="mt-2 max-w-[34rem] text-13 text-fg-muted">
           A team workspace has one set of rules that applies to everyone in it, can send risky
           actions to an admin for sign-off, and keeps an exportable audit log. Tasks, connections
@@ -130,7 +132,9 @@ function TeamName({
   return (
     <section>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-serif text-[28px] leading-tight text-fg">{info.workspace?.name}</h3>
+        <h3 className="text-[22px] font-semibold leading-tight tracking-tight text-fg">
+          {info.workspace?.name}
+        </h3>
         {info.role ? <Pill tone="accent">You're {ROLE_LABEL[info.role].toLowerCase()}</Pill> : null}
       </div>
       {admin ? (
@@ -216,7 +220,7 @@ function Members({
 
   return (
     <section aria-label="Members">
-      <h3 className="font-serif text-[24px] leading-tight text-fg">Members</h3>
+      <h3 className="text-[18px] font-semibold leading-tight tracking-tight text-fg">Members</h3>
       <p className="mt-1 mb-4 text-13 text-fg-muted">
         Owners and admins manage the team and its rules, and sign off on actions the team says need
         an admin. Only owners make owners; a team always keeps at least one.
@@ -333,7 +337,9 @@ function Invites() {
 
   return (
     <section aria-label="Invites">
-      <h3 className="font-serif text-[24px] leading-tight text-fg">Invite people</h3>
+      <h3 className="text-[18px] font-semibold leading-tight tracking-tight text-fg">
+        Invite people
+      </h3>
       <p className="mt-1 mb-4 text-13 text-fg-muted">
         Each link works once and expires in 7 days. Send it however you like; whoever opens it while
         signed in joins the team.
@@ -451,7 +457,7 @@ function TeamApprovals({
   }
   return (
     <section aria-label="Approvals">
-      <h3 className="font-serif text-[24px] leading-tight text-fg">Approvals</h3>
+      <h3 className="text-[18px] font-semibold leading-tight tracking-tight text-fg">Approvals</h3>
       <p className="mt-1 mb-4 text-13 text-fg-muted">
         What happens when a member's approval waits, and which actions need two people.
         {admin ? "" : " Owners and admins can change these."}
@@ -516,7 +522,7 @@ function AuditExport() {
   const valid = from !== "" && to !== "" && from <= to;
   return (
     <section aria-label="Audit log">
-      <h3 className="font-serif text-[24px] leading-tight text-fg">Audit log</h3>
+      <h3 className="text-[18px] font-semibold leading-tight tracking-tight text-fg">Audit log</h3>
       <p className="mt-1 mb-4 text-13 text-fg-muted">
         Every action members' tasks proposed while in the team: when, who, which task and tool, what
         the rules said, and who decided. A CSV for your spreadsheet or compliance folder.
