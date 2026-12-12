@@ -60,12 +60,14 @@ export function GitHubCard({
   }
 
   return (
-    <article className="overflow-hidden rounded-[16px] border border-line bg-surface">
-      <div className="flex flex-wrap items-start gap-4 p-5">
+    <article className="integration-card overflow-hidden rounded-[16px] border border-line bg-surface">
+      <div className="flex flex-wrap items-start gap-3 p-4 lg:p-5">
         <Monogram name="GitHub" size={40} />
         <div className="min-w-0 flex-1">
-          <div className="font-serif text-[24px] leading-[1.1] text-fg">GitHub</div>
-          <div className="mt-0.5 truncate text-13 text-fg-muted">
+          <div className="text-[17px] font-semibold leading-tight tracking-[-.025em] text-fg">
+            GitHub
+          </div>
+          <div className="mt-1 text-13 wrap-anywhere text-fg-muted">
             {conn
               ? `@${conn.account}`
               : "Triage issues and pull requests, read code, comment and file issues as you."}
@@ -115,12 +117,17 @@ export function GitHubCard({
         <p className="px-5 pb-3 text-13 text-danger">{conn.lastError}</p>
       ) : null}
       {!github.available ? (
-        <p className="border-t border-dashed border-line px-5 py-3.5 text-13 text-fg-muted">
-          This server has no GitHub app yet. Whoever runs it sets{" "}
-          <code className="font-mono text-12">GITHUB_CLIENT_ID</code> and{" "}
-          <code className="font-mono text-12">GITHUB_CLIENT_SECRET</code> and adds this server's
-          callback URL to the OAuth app.
-        </p>
+        <details className="border-t border-line bg-[var(--rail)] px-5 py-3 text-13 text-fg-muted">
+          <summary className="cursor-pointer text-12 font-medium hover:text-accent">
+            Server setup required
+          </summary>
+          <p className="mt-2 wrap-anywhere">
+            This server has no GitHub app yet. Whoever runs it sets{" "}
+            <code className="font-mono text-12">GITHUB_CLIENT_ID</code> and{" "}
+            <code className="font-mono text-12">GITHUB_CLIENT_SECRET</code> and adds this server's
+            callback URL to the OAuth app.
+          </p>
+        </details>
       ) : (
         <div className="border-t border-dashed border-line px-5 py-4">
           <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">

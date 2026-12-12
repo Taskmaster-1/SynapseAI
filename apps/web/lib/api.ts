@@ -605,7 +605,12 @@ export const api = {
   updateConnection: (
     id: string,
     body: { toolEffects?: Record<string, Effect>; status?: "active" | "disabled" },
-  ) => patch<{ connection: Connection }>(`/api/connections/${enc(id)}`, body),
+  ) =>
+    patch<{
+      connection: Pick<Connection, "id" | "name" | "status"> & {
+        toolEffects: Record<string, Effect>;
+      };
+    }>(`/api/connections/${enc(id)}`, body),
   deleteConnection: (id: string) => del(`/api/connections/${enc(id)}`),
 
   policy: () => get<Policy>("/api/policy"),

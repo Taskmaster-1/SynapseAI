@@ -116,7 +116,8 @@ export default function ConnectionsPage() {
       startOAuth(res.authorizationUrl);
       return;
     }
-    toast(`Connected ${res.connection.name}`, "success");
+    if (res.connection.status === "active") toast(`Connected ${res.connection.name}`, "success");
+    else toast(res.connection.lastError ?? "This connection needs authorization.", "error");
     setAdding(false);
     await changed();
   }
@@ -124,9 +125,10 @@ export default function ConnectionsPage() {
   return (
     <Page wide>
       <PageHeader
-        eyebrow="Tools"
+        art="connections"
+        eyebrow="Integrations"
         title="Connections"
-        description="Where the agent can work. Google (Gmail, Calendar, Drive, Sheets, Contacts), Slack, GitHub and Linear are built in; the app directory below adds dozens more in one click. Every tool has an effect (read, write, send or destructive) and your approval rules key off it."
+        description="Connect the apps you use and choose what each tool can do."
         actions={
           <button type="button" className="btn" onClick={() => setAdding(true)}>
             <Plus />
@@ -134,12 +136,12 @@ export default function ConnectionsPage() {
           </button>
         }
       />
-      <section aria-labelledby="builtin-title" className="mb-10">
-        <h2 id="builtin-title" className="eyebrow mb-3">
+      <section aria-labelledby="builtin-title" className="mb-8">
+        <h2 id="builtin-title" className="mb-3 text-[18px] font-semibold tracking-tight">
           Built in
         </h2>
         {integrations.data ? (
-          <div className="space-y-3">
+          <div className="grid gap-3 xl:grid-cols-2">
             <GoogleCard
               google={integrations.data.google}
               onChange={() => void integrations.reload()}
@@ -165,10 +167,10 @@ export default function ConnectionsPage() {
       {conns.error ? <ErrorNote>{errorMessage(conns.error)}</ErrorNote> : null}
       {list && list.length > 0 ? (
         <section aria-labelledby="yours-title">
-          <h2 id="yours-title" className="eyebrow mb-3">
+          <h2 id="yours-title" className="mb-3 text-[18px] font-semibold tracking-tight">
             Your apps
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {list.map((c) => (
               <li key={c.id}>
                 <button
@@ -179,7 +181,7 @@ export default function ConnectionsPage() {
                   <div className="flex items-start gap-3.5">
                     <Monogram name={displayName(c)} size={40} />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-serif text-[24px] leading-[1.1] text-fg">
+                      <div className="truncate text-[17px] font-semibold leading-tight tracking-[-.025em] text-fg">
                         {displayName(c)}
                       </div>
                       <div className="truncate text-12 text-fg-faint" title={c.url}>
@@ -204,6 +206,7 @@ export default function ConnectionsPage() {
       ) : null}
 
       <AppDirectory
+        connections={list}
         version={version}
         onOpen={setOpenId}
         onConnected={() => void conns.reload()}
@@ -292,8 +295,11 @@ function ConnectionDetail({
     const toolEffects: Record<string, Effect> = {};
     for (const t of c.tools ?? []) toolEffects[t.name] = t.name === tool ? effect : t.effect;
     await act(`effect:${tool}`, async () => {
-      const res = await api.updateConnection(c.id, { toolEffects });
-      onChange(res.connection);
+      await api.updateConnection(c.id, { toolEffects });
+      onChange({
+        ...c,
+        tools: c.tools?.map((t) => (t.name === tool ? { ...t, effect } : t)) ?? null,
+      });
     });
   }
 
@@ -339,7 +345,8 @@ function ConnectionDetail({
           onChange={(on) =>
             void act("toggle", async () => {
               const res = await api.updateConnection(c.id, { status: on ? "active" : "disabled" });
-              onChange(res.connection);
+              onChange({ ...c, status: res.connection.status });
+              if (on) onReload();
             })
           }
         />
@@ -577,16 +584,18 @@ function GoogleCard({ google, onChange }: { google: GoogleIntegration; onChange:
   }
 
   return (
-    <article className="overflow-hidden rounded-[16px] border border-line bg-surface">
-      <div className="flex flex-wrap items-start gap-4 p-5">
+    <article className="integration-card overflow-hidden rounded-[16px] border border-line bg-surface">
+      <div className="flex flex-wrap items-start gap-3 p-4 lg:p-5">
         <span className="flex -space-x-1.5">
           <Monogram name="Gmail" size={40} className="ring-2 ring-surface" />
           <Monogram name="Calendar" size={40} className="ring-2 ring-surface" />
           <Monogram name="Drive" size={40} className="ring-2 ring-surface" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="font-serif text-[24px] leading-[1.1] text-fg">Google</div>
-          <div className="mt-0.5 truncate text-13 text-fg-muted">
+          <div className="text-[17px] font-semibold leading-tight tracking-[-.025em] text-fg">
+            Google
+          </div>
+          <div className="mt-1 text-13 wrap-anywhere text-fg-muted">
             {conn
               ? conn.account
               : "Answer email, book meetings, read and write Docs and Sheets, look up contacts."}
@@ -647,15 +656,20 @@ function GoogleCard({ google, onChange }: { google: GoogleIntegration; onChange:
         </div>
       ) : null}
       {!google.available ? (
-        <p className="border-t border-dashed border-line px-5 py-3.5 text-13 text-fg-muted">
-          This server has no Google app yet. Whoever runs it sets{" "}
-          <code className="font-mono text-12">GOOGLE_CLIENT_ID</code> and{" "}
-          <code className="font-mono text-12">GOOGLE_CLIENT_SECRET</code>; it takes about five
-          minutes.
-        </p>
+        <details className="border-t border-line bg-[var(--rail)] px-5 py-3 text-13 text-fg-muted">
+          <summary className="cursor-pointer text-12 font-medium hover:text-accent">
+            Server setup required
+          </summary>
+          <p className="mt-2 wrap-anywhere">
+            This server has no Google app yet. Whoever runs it sets{" "}
+            <code className="font-mono text-12">GOOGLE_CLIENT_ID</code> and{" "}
+            <code className="font-mono text-12">GOOGLE_CLIENT_SECRET</code>; it takes about five
+            minutes.
+          </p>
+        </details>
       ) : (
         <div className="border-t border-dashed border-line px-5 py-4">
-          <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
             {google.tools.map((t) => (
               <li key={t.name} className="flex items-center justify-between gap-3 text-13">
                 <span
@@ -740,12 +754,14 @@ function SlackCard({ slack, onChange }: { slack: SlackIntegration; onChange: () 
     });
 
   return (
-    <article className="overflow-hidden rounded-[16px] border border-line bg-surface">
-      <div className="flex flex-wrap items-start gap-4 p-5">
+    <article className="integration-card overflow-hidden rounded-[16px] border border-line bg-surface">
+      <div className="flex flex-wrap items-start gap-3 p-4 lg:p-5">
         <Monogram name="Slack" size={40} />
         <div className="min-w-0 flex-1">
-          <div className="font-serif text-[24px] leading-[1.1] text-fg">Slack</div>
-          <div className="mt-0.5 truncate text-13 text-fg-muted">
+          <div className="text-[17px] font-semibold leading-tight tracking-[-.025em] text-fg">
+            Slack
+          </div>
+          <div className="mt-1 text-13 wrap-anywhere text-fg-muted">
             {conn
               ? `${conn.team} workspace`
               : "Approve from Slack, and let the agent search, read and post as you."}
@@ -814,15 +830,20 @@ function SlackCard({ slack, onChange }: { slack: SlackIntegration; onChange: () 
         </p>
       ) : null}
       {!slack.available ? (
-        <p className="border-t border-dashed border-line px-5 py-3.5 text-13 text-fg-muted">
-          This server has no Slack app yet. Whoever runs it creates one from the manifest in the
-          guide and sets <code className="font-mono text-12">SLACK_CLIENT_ID</code>,{" "}
-          <code className="font-mono text-12">SLACK_CLIENT_SECRET</code> and{" "}
-          <code className="font-mono text-12">SLACK_SIGNING_SECRET</code>.
-        </p>
+        <details className="border-t border-line bg-[var(--rail)] px-5 py-3 text-13 text-fg-muted">
+          <summary className="cursor-pointer text-12 font-medium hover:text-accent">
+            Server setup required
+          </summary>
+          <p className="mt-2 wrap-anywhere">
+            This server has no Slack app yet. Whoever runs it creates one from the manifest in the
+            guide and sets <code className="font-mono text-12">SLACK_CLIENT_ID</code>,{" "}
+            <code className="font-mono text-12">SLACK_CLIENT_SECRET</code> and{" "}
+            <code className="font-mono text-12">SLACK_SIGNING_SECRET</code>.
+          </p>
+        </details>
       ) : (
         <div className="border-t border-dashed border-line px-5 py-4">
-          <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
             {slack.tools.map((t) => (
               <li key={t.name} className="flex items-center justify-between gap-3 text-13">
                 <span className={connected && !needsReconnect ? "text-fg" : "text-fg-muted"}>

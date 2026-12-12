@@ -109,9 +109,11 @@ export function Composer({
           : undefined
       }
       className={cx(
-        "relative rounded-[16px] bg-surface shadow-[var(--slip-shadow)] ring-1 transition-[box-shadow] duration-150 focus-within:ring-fg/30",
+        "composer relative rounded-[18px] bg-surface ring-1 transition-[box-shadow] duration-200 focus-within:ring-accent/45",
         dragging ? "ring-2 ring-accent" : "ring-line",
-        size === "lg" ? "px-4 pt-4 pb-3" : "py-2 pr-2 pl-2 sm:pt-2.5 sm:pr-3 sm:pl-3",
+        size === "lg"
+          ? "home-composer px-3 pt-4 pb-3 sm:px-4 sm:pt-5 sm:pb-4"
+          : "py-2 pr-2 pl-2 sm:pt-2.5 sm:pr-3 sm:pl-3",
       )}
     >
       <label htmlFor={id} className="sr-only">
@@ -151,7 +153,7 @@ export function Composer({
           }}
         />
       ) : null}
-      {/* Phones: clip, textarea and send share a row. Wider: a dashed rule, then clip, hints and send. */}
+      {/* Phones: clip, textarea and send share a row. On wider screens actions sit below the message. */}
       <div
         className={cx(
           "grid items-end gap-x-2 sm:gap-x-3",
@@ -192,10 +194,10 @@ export function Composer({
           placeholder={placeholder}
           aria-describedby={note ? `${id}-hint` : undefined}
           className={cx(
-            "row-start-1 block w-full resize-none bg-transparent text-fg outline-none placeholder:text-fg-faint sm:border-b sm:border-dashed sm:border-line",
+            "row-start-1 block w-full resize-none bg-transparent text-fg outline-none placeholder:text-fg-faint ",
             attach ? "col-start-2 sm:col-span-3 sm:col-start-1" : "col-start-1 sm:col-span-2",
             size === "lg"
-              ? "min-h-14 px-1 text-16 leading-[1.6] sm:pb-3"
+              ? "min-h-16 px-1 text-16 leading-[1.6] sm:pb-3 sm:text-[17px]"
               : "min-h-10 px-1.5 py-1.5 text-14 leading-[1.6] sm:pb-2.5",
           )}
         />
@@ -210,7 +212,7 @@ export function Composer({
           <div id={`${id}-hint`} className="min-w-0 flex-1 text-12 text-fg-faint sm:truncate">
             {note}
           </div>
-          <span className="hidden shrink-0 items-center gap-1.5 text-12 text-fg-faint sm:inline-flex">
+          <span className="hidden shrink-0 items-center gap-1.5 text-12 text-fg-faint lg:inline-flex">
             <kbd className="kbd">
               <CornerDownLeft className="size-3" />
             </kbd>
@@ -229,7 +231,7 @@ export function Composer({
           className={cx(
             "btn btn-primary row-start-1 h-9 self-end shadow-[0_6px_14px_-6px_rgb(0_0_0/0.45)] disabled:shadow-none sm:row-start-2",
             size === "lg" ? "sm:mt-3" : "sm:mt-2.5",
-            queue ? "px-4" : "btn-icon",
+            queue ? "px-4" : size === "lg" ? "w-9 px-0 sm:w-auto sm:px-4" : "btn-icon",
             attach ? "col-start-3" : "col-start-2",
           )}
           aria-label={queue ? "Queue message" : "Send"}
@@ -237,9 +239,13 @@ export function Composer({
           {sending ? (
             <LoaderCircle className="anim-spin size-4" />
           ) : queue ? null : (
-            <ArrowUp className="size-[18px]" strokeWidth={2.25} />
+            <ArrowUp className="size-[17px]" strokeWidth={2.25} />
           )}
-          {queue ? "Queue" : null}
+          {queue ? (
+            "Queue"
+          ) : size === "lg" ? (
+            <span className="hidden sm:inline">Start task</span>
+          ) : null}
         </button>
       </div>
     </form>

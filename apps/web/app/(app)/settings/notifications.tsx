@@ -108,7 +108,9 @@ function WhenNobodyDecides({ settings, save }: { settings: Settings; save: SaveF
   useEffect(() => setExpire(settings.expireHours), [settings.expireHours]);
   return (
     <section className="border-t border-line pt-8">
-      <h3 className="font-serif text-[24px] leading-tight text-fg">When nobody decides</h3>
+      <h3 className="text-[18px] font-semibold leading-tight tracking-tight text-fg">
+        When nobody decides
+      </h3>
       <p className="mt-1 mb-4 text-13 text-fg-muted">
         An approval that waits too long gets one reminder, through the same channels. If it still
         isn't decided, it expires: the agent is told nobody approved it in time, and the task
@@ -298,7 +300,9 @@ function PushSection() {
 
   return (
     <section>
-      <h3 className="font-serif text-[24px] leading-tight text-fg">Push notifications</h3>
+      <h3 className="text-[18px] font-semibold leading-tight tracking-tight text-fg">
+        Push notifications
+      </h3>
       <p className="mt-1 mb-4 text-13 text-fg-muted">
         Approve or deny right from the notification. Sends and deletes still wait out your undo
         window, so a lock-screen “Approve” can be taken back.
@@ -367,7 +371,9 @@ function EmailAlerts({
   useEffect(() => setOn(settings.emailAlerts), [settings.emailAlerts]);
   return (
     <section className="border-t border-line pt-8">
-      <h3 className="font-serif text-[24px] leading-tight text-fg">Email alerts</h3>
+      <h3 className="text-[18px] font-semibold leading-tight tracking-tight text-fg">
+        Email alerts
+      </h3>
       <div className="mt-3 flex items-start justify-between gap-4 rounded-[16px] border border-line bg-surface px-4 py-3.5">
         <div className="min-w-0">
           <p className="text-14 text-fg">Email me when something needs my OK</p>

@@ -169,7 +169,9 @@ export function TeamRulesReadOnly({ rules, intro }: { rules: TeamRule[]; intro?:
   return (
     <section aria-label="Team rules">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h3 className="font-serif text-[24px] leading-tight text-fg">Team rules</h3>
+        <h3 className="text-[18px] font-semibold leading-tight tracking-tight text-fg">
+          Team rules
+        </h3>
         <Pill tone="outline">Set by your team</Pill>
       </div>
       {intro ? <p className="mb-4 text-13 text-fg-muted">{intro}</p> : null}
@@ -367,7 +369,9 @@ export function PolicyEditor({
       ) : null}
       {defaults ? (
         <section>
-          <h3 className="font-serif text-[24px] leading-tight text-fg">By default</h3>
+          <h3 className="text-[18px] font-semibold leading-tight tracking-tight text-fg">
+            By default
+          </h3>
           <p className="mt-1 mb-4 text-13 text-fg-muted">
             What happens when no rule below matches.
           </p>
@@ -401,7 +405,7 @@ export function PolicyEditor({
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3 className="font-serif text-[24px] leading-tight text-fg">
+            <h3 className="text-[18px] font-semibold leading-tight tracking-tight text-fg">
               {team ? "Team rules" : teamAbove.data ? "Your rules" : "Rules"}
             </h3>
             <p className="mt-1 text-13 text-fg-muted">

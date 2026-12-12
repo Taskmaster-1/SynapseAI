@@ -4,60 +4,62 @@
 
 :root {
   color-scheme: light;
-  --canvas: #f4f1ea;
-  --surface: #fffdf8;
-  --sunken: #ebe6db;
-  --line: #e2dccf;
-  --line-strong: #cfc7b6;
-  --fg: #15140f;
-  --fg-muted: #5f5a4f;
-  --fg-faint: #948d7e;
-  --accent: #3b48cc;
-  --accent-hover: #2f3bb3;
+  --canvas: #ffffff;
+  --rail: #f7f9fc;
+  --surface: #ffffff;
+  --sunken: #f2f5fa;
+  --line: #e5e9f1;
+  --line-strong: #d3dae6;
+  --fg: #131e34;
+  --fg-muted: #516078;
+  --fg-faint: #707e96;
+  --accent: #315de3;
+  --accent-hover: #2248c6;
   --on-accent: #ffffff;
-  --accent-soft: #e6e7f8;
-  --attention: #b45309;
-  --attention-soft: #fbefdc;
+  --accent-soft: #eaf0ff;
+  --attention: #ad5707;
+  --attention-soft: #fff3df;
   --danger: #b42318;
   --danger-soft: #f9e3df;
-  --ok: #18794e;
-  --ok-soft: #e3f1e8;
-  --hover: rgb(21 20 15 / 0.05);
-  --scrim: rgb(21 20 15 / 0.28);
-  --shadow-pop: 0 16px 40px -14px rgb(21 20 15 / 0.22), 0 0 0 1px var(--line);
+  --ok: #117957;
+  --ok-soft: #def7ee;
+  --hover: rgb(28 54 106 / 0.05);
+  --scrim: rgb(28 54 106 / 0.28);
+  --shadow-pop: 0 16px 40px -14px rgb(28 54 106 / 0.22), 0 0 0 1px var(--line);
   --slip-shadow:
-    0 1px 0 rgb(21 20 15 / 0.04), 0 18px 40px -18px rgb(21 20 15 / 0.35),
-    0 2px 6px -2px rgb(21 20 15 / 0.12);
-  --grain-opacity: 0.06;
+    0 0 0 1px var(--line), 0 4px 8px -5px rgb(28 54 106 / 0.1),
+    0 12px 28px -14px rgb(28 54 106 / 0.16);
+  --grain-opacity: 0.022;
   --grain-blend: multiply;
   --mono-mix: 22%;
 
   /* Brand fields: the same in both themes. */
-  --ink: #15140f;
-  --paper: #f4f1ea;
-  --field-blue: #2b36b8;
-  --field-amber: #f2a83b;
-  --sage: #b9c9a8;
-  --blush: #f1c6b4;
-  --lilac: #d9d2f5;
+  --ink: #131e34;
+  --paper: #ffffff;
+  --field-blue: #244dc2;
+  --field-amber: #ffbd62;
+  --sage: #c2e6df;
+  --blush: #ffdfc2;
+  --lilac: #dce4ff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --canvas: #13120f;
-    --surface: #1c1b17;
-    --sunken: #0e0d0b;
-    --line: #2b2924;
-    --line-strong: #3e3b34;
-    --fg: #efeae0;
-    --fg-muted: #a8a193;
-    --fg-faint: #716b5f;
-    --accent: #8b95ff;
-    --accent-hover: #a2aaff;
-    --on-accent: #13120f;
-    --accent-soft: #1f2142;
-    --attention: #f2a83b;
+    --canvas: #101521;
+    --rail: #141b29;
+    --surface: #181f2e;
+    --sunken: #202a3d;
+    --line: #2a3549;
+    --line-strong: #404e66;
+    --fg: #edf2fc;
+    --fg-muted: #b2bed1;
+    --fg-faint: #91a1bc;
+    --accent: #8aabff;
+    --accent-hover: #afc6ff;
+    --on-accent: #101521;
+    --accent-soft: #23375b;
+    --attention: #ffbd62;
     --attention-soft: #2b2011;
     --danger: #f97066;
     --danger-soft: #2c1513;
@@ -67,7 +69,7 @@
     --scrim: rgb(0 0 0 / 0.55);
     --shadow-pop: 0 16px 40px -14px rgb(0 0 0 / 0.65), 0 0 0 1px var(--line);
     --slip-shadow: 0 0 0 1px var(--line), 0 18px 40px -18px rgb(0 0 0 / 0.7);
-    --grain-opacity: 0.05;
+    --grain-opacity: 0.025;
     --grain-blend: screen;
     --mono-mix: 34%;
   }
@@ -75,19 +77,20 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #13120f;
-  --surface: #1c1b17;
-  --sunken: #0e0d0b;
-  --line: #2b2924;
-  --line-strong: #3e3b34;
-  --fg: #efeae0;
-  --fg-muted: #a8a193;
-  --fg-faint: #716b5f;
-  --accent: #8b95ff;
-  --accent-hover: #a2aaff;
-  --on-accent: #13120f;
-  --accent-soft: #1f2142;
-  --attention: #f2a83b;
+  --canvas: #101521;
+  --rail: #141b29;
+  --surface: #181f2e;
+  --sunken: #202a3d;
+  --line: #2a3549;
+  --line-strong: #404e66;
+  --fg: #edf2fc;
+  --fg-muted: #b2bed1;
+  --fg-faint: #91a1bc;
+  --accent: #8aabff;
+  --accent-hover: #afc6ff;
+  --on-accent: #101521;
+  --accent-soft: #23375b;
+  --attention: #ffbd62;
   --attention-soft: #2b2011;
   --danger: #f97066;
   --danger-soft: #2c1513;
@@ -97,7 +100,7 @@
   --scrim: rgb(0 0 0 / 0.55);
   --shadow-pop: 0 16px 40px -14px rgb(0 0 0 / 0.65), 0 0 0 1px var(--line);
   --slip-shadow: 0 0 0 1px var(--line), 0 18px 40px -18px rgb(0 0 0 / 0.7);
-  --grain-opacity: 0.05;
+  --grain-opacity: 0.025;
   --grain-blend: screen;
   --mono-mix: 34%;
 }
@@ -213,7 +216,7 @@
     gap: 6px;
     height: 36px;
     padding: 0 14px;
-    border-radius: 999px;
+    border-radius: 10px;
     border: 1px solid var(--line-strong);
     background: var(--surface);
     color: var(--fg);
@@ -235,15 +238,18 @@
   .btn:disabled {
     opacity: 0.5;
   }
-  /* Primary actions are ink, like a pen; the accent is kept for links and focus. */
+
   .btn-primary {
-    background: var(--fg);
-    border-color: var(--fg);
-    color: var(--canvas);
-  }
-  .btn-primary:hover:not(:disabled) {
     background: var(--accent);
     border-color: var(--accent);
+    color: var(--on-accent);
+    box-shadow:
+      inset 0 1px 0 #ffffff30,
+      0 2px 4px -2px #12329440;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
     color: var(--on-accent);
   }
   .btn-danger {
@@ -321,7 +327,7 @@
   /* A sheet of paper: the shape approvals, receipts and drafts take. */
   .slip {
     background: var(--surface);
-    border-radius: 8px;
+    border-radius: 16px;
     box-shadow: var(--slip-shadow);
   }
   /* Paper grain over the whole app; static and tiny. */
@@ -338,9 +344,9 @@
   .eyebrow {
     font-family: var(--font-mono);
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 550;
     color: var(--fg-faint);
-    letter-spacing: 0.12em;
+    letter-spacing: 0.075em;
     text-transform: uppercase;
   }
   .code {
@@ -836,38 +842,39 @@ a:hover > .brand .brand-spark {
 
 .landing {
   color-scheme: light;
-  --canvas: #f4f1ea;
-  --surface: #fffdf8;
-  --sunken: #ebe6db;
-  --line: #e2dccf;
-  --line-strong: #cfc7b6;
-  --fg: #15140f;
-  --fg-muted: #5f5a4f;
-  --fg-faint: #948d7e;
-  --accent: #3b48cc;
-  --accent-hover: #2f3bb3;
+  --canvas: #ffffff;
+  --rail: #f7f9fc;
+  --surface: #ffffff;
+  --sunken: #f2f5fa;
+  --line: #e5e9f1;
+  --line-strong: #d3dae6;
+  --fg: #131e34;
+  --fg-muted: #516078;
+  --fg-faint: #707e96;
+  --accent: #315de3;
+  --accent-hover: #2248c6;
   --on-accent: #ffffff;
-  --accent-soft: #e6e7f8;
-  --attention: #b45309;
-  --attention-soft: #fbefdc;
+  --accent-soft: #eaf0ff;
+  --attention: #ad5707;
+  --attention-soft: #fff3df;
   --danger: #b42318;
   --danger-soft: #f9e3df;
-  --ok: #18794e;
-  --ok-soft: #e3f1e8;
-  --hover: rgb(21 20 15 / 0.05);
+  --ok: #117957;
+  --ok-soft: #def7ee;
+  --hover: rgb(28 54 106 / 0.05);
   --shadow-pop: 0 12px 32px -12px rgb(0 0 0 / 0.18), 0 0 0 1px var(--line);
   --mono-mix: 22%;
 
-  --ink: #15140f;
-  --paper: #f4f1ea;
-  --field-blue: #2b36b8;
-  --field-amber: #f2a83b;
-  --sage: #b9c9a8;
-  --blush: #f1c6b4;
-  --lilac: #d9d2f5;
+  --ink: #131e34;
+  --paper: #ffffff;
+  --field-blue: #244dc2;
+  --field-amber: #ffbd62;
+  --sage: #c2e6df;
+  --blush: #ffdfc2;
+  --lilac: #dce4ff;
   --slip-shadow:
-    0 1px 0 rgb(21 20 15 / 0.04), 0 18px 40px -18px rgb(21 20 15 / 0.35),
-    0 2px 6px -2px rgb(21 20 15 / 0.12);
+    0 0 0 1px var(--line), 0 4px 8px -5px rgb(28 54 106 / 0.1),
+    0 12px 28px -14px rgb(28 54 106 / 0.16);
 
   background: var(--paper);
   color: var(--fg);
@@ -880,7 +887,7 @@ a:hover > .brand .brand-spark {
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.07;
+  opacity: 0.024;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -901,7 +908,7 @@ a:hover > .brand .brand-spark {
 /* Paper slips: tactile artefacts the agent reads and you sign. */
 .landing-slip {
   background: var(--surface);
-  border-radius: 6px;
+  border-radius: 16px;
   box-shadow: var(--slip-shadow);
 }
 

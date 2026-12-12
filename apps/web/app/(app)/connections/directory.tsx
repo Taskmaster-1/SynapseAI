@@ -4,7 +4,7 @@ import { Check, LoaderCircle, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useToast } from "@/components/toast";
 import { ErrorNote, Monogram, Pill, Skeleton } from "@/components/ui";
-import { api, type CatalogApp, errorMessage } from "@/lib/api";
+import { api, type CatalogApp, type Connection, errorMessage } from "@/lib/api";
 import { cx } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 
@@ -13,6 +13,7 @@ import { useApi } from "@/lib/use-api";
  * your approval rules. Search matches the name, the description and the example asks.
  */
 export function AppDirectory({
+  connections,
   version,
   onOpen,
   onConnected,
@@ -20,6 +21,7 @@ export function AppDirectory({
 }: {
   /** Bumped when connections change elsewhere, so "Connected" stays right. */
   version: number;
+  connections: Connection[] | undefined;
   onOpen: (connectionId: string) => void;
   onConnected: () => void;
   onAuthorize: (url: string) => void;
@@ -65,15 +67,14 @@ export function AppDirectory({
   }
 
   return (
-    <section aria-labelledby="directory-title" className="mt-12">
+    <section aria-labelledby="directory-title" className="mt-9">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="directory-title" className="eyebrow">
+          <h2 id="directory-title" className="text-[18px] font-semibold tracking-tight">
             App directory
           </h2>
           <p className="mt-1.5 max-w-[38rem] text-14 text-fg-muted">
-            Connect in one click and sign in on the app's own site. Anything that sends, changes or
-            deletes still waits for your OK.
+            Choose an app to connect it to your workspace.
           </p>
         </div>
         <label className="relative w-full sm:w-64">
@@ -126,11 +127,12 @@ export function AppDirectory({
               server works too: use <span className="font-medium text-fg">Add custom server</span>.
             </p>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="directory-list grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {shown.map((app) => (
                 <li key={app.id} className="flex">
                   <AppCard
                     app={app}
+                    status={connections?.find((c) => c.id === app.connectionId)?.status}
                     busy={busy === app.id}
                     disabled={busy !== null}
                     onConnect={() => void connect(app)}
@@ -148,18 +150,20 @@ export function AppDirectory({
 
 function AppCard({
   app,
+  status,
   busy,
   disabled,
   onConnect,
   onOpen,
 }: {
   app: CatalogApp;
+  status: Connection["status"] | undefined;
   busy: boolean;
   disabled: boolean;
   onConnect: () => void;
   onOpen: () => void;
 }) {
-  const connected = app.connectionId !== null;
+  const saved = app.connectionId !== null;
   return (
     <article className="flex w-full flex-col rounded-[16px] border border-line bg-surface p-4">
       <div className="flex items-start gap-3">
@@ -179,10 +183,22 @@ function AppCard({
         <span className="flex-1" />
       )}
       <div className="mt-3.5 flex items-center justify-end border-t border-line pt-3">
-        {connected ? (
+        {saved ? (
           <button type="button" className="btn btn-ghost btn-sm" onClick={onOpen}>
-            <Check className="size-3.5 text-ok" strokeWidth={2.5} />
-            Connected
+            {status === "active" ? (
+              <>
+                <Check className="size-3.5 text-ok" strokeWidth={2.5} />
+                Connected
+              </>
+            ) : status === "disabled" ? (
+              "Off · Manage"
+            ) : status === "needs_auth" ? (
+              "Authorize"
+            ) : status === "error" ? (
+              "Check connection"
+            ) : (
+              "Manage"
+            )}
           </button>
         ) : (
           <button

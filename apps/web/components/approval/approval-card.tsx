@@ -15,7 +15,14 @@ import {
 import { useToast } from "@/components/toast";
 import { EffectPill, Monogram, Pill, TAINT_SENTENCE } from "@/components/ui";
 import { ApiError, type ApprovalMeta, api, errorMessage } from "@/lib/api";
-import { cx, humanize, humanToolName, prettyJson, splitToolName } from "@/lib/format";
+import {
+  cx,
+  humanize,
+  humanToolName,
+  prettyJson,
+  splitToolName,
+  toolDisplaySource,
+} from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { asPlan, PLAN_TOOL, PlanSteps } from "./checklist";
 import { ApprovalStatusLine, factsFor, RiskChips } from "./signals";
@@ -81,7 +88,7 @@ export function approvalTitle(preview: string | null | undefined, name: string) 
 }
 
 export function ToolSource({ name, size = 18 }: { name: string; size?: number }) {
-  const { source } = splitToolName(name);
+  const source = toolDisplaySource(name);
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5 text-13 text-fg-muted">
       <Monogram name={source ?? "Synapse"} size={size} />
@@ -321,7 +328,7 @@ export function ApprovalCard(props: ApprovalCardProps) {
       <div className="px-4 pt-5 sm:px-6">
         <h3
           id={`${id}-title`}
-          className="font-serif text-[25px] leading-[1.15] tracking-[-0.01em] break-words text-fg sm:text-[30px]"
+          className="text-[20px] font-semibold leading-tight tracking-[-0.035em] break-words text-fg sm:text-[23px]"
         >
           {title}
         </h3>

@@ -113,6 +113,24 @@ export function toolSource(name: string): string | null {
   return splitToolName(name).source;
 }
 
+/** Use the provider name for familiar built-in tools as well as connected servers. */
+export function toolDisplaySource(name: string) {
+  const { source } = splitToolName(name);
+  if (source) return source;
+  const builtins: Record<string, string> = {
+    gmail: "Gmail",
+    google: "Google",
+    calendar: "Calendar",
+    drive: "Drive",
+    sheets: "Sheets",
+    github: "GitHub",
+    linear: "Linear",
+    slack: "Slack",
+  };
+  const prefix = name.split("_")[0]!;
+  return Object.hasOwn(builtins, prefix) ? builtins[prefix] : null;
+}
+
 /** Plain-text excerpt of markdown (for task snippets). */
 export function stripMarkdown(md: string | null | undefined): string {
   if (!md) return "";

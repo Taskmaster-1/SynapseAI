@@ -3,6 +3,7 @@
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { type CSSProperties, type FormEvent, useEffect, useState } from "react";
+import { Horizon } from "@/components/horizon";
 import { Slip } from "@/components/landing/approval-slip";
 import { Brand, Field } from "@/components/ui";
 import { type AppConfig, api } from "@/lib/api";
@@ -68,18 +69,22 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const socials = (["github", "google"] as const).filter((p) => config?.auth[p]);
 
   return (
-    <div className="landing grain grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-field-amber px-12 py-10 text-ink lg:flex">
+    <div className="landing grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+      <aside className="auth-aside relative isolate hidden flex-col justify-between overflow-hidden px-12 py-10 text-ink lg:flex">
+        <Horizon />
         <Link href="/welcome" className="w-fit rounded-md" aria-label="Synapse home">
           <Brand animated />
         </Link>
         <div className="mx-auto w-full max-w-[520px]">
-          <h2 className="font-serif text-[clamp(48px,4.6vw,72px)] leading-[0.95] tracking-[-0.02em]">
+          <h2 className="text-[clamp(46px,4.6vw,72px)] font-medium leading-[1.04] tracking-[-0.055em]">
             <span className="landing-line">
               <span style={{ "--d": "80ms" } as CSSProperties}>Nothing leaves</span>
             </span>
             <span className="landing-line">
-              <span className="italic" style={{ "--d": "180ms" } as CSSProperties}>
+              <span
+                className="font-serif text-[1.17em] font-normal tracking-[-0.03em] text-accent italic"
+                style={{ "--d": "180ms" } as CSSProperties}
+              >
                 without you.
               </span>
             </span>
@@ -90,34 +95,27 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             stampDelay={1100}
           />
         </div>
-        <p className="font-mono text-[11px] tracking-[0.14em] uppercase opacity-70">
+        <p className="w-fit rounded-lg bg-white/90 px-3 py-1 text-12 font-medium text-ink">
           Open source · MIT · runs on your server
         </p>
       </aside>
 
-      <main className="flex flex-col px-4 py-8 sm:px-8">
+      <main className="auth-form relative isolate flex flex-col px-5 py-8 sm:px-8">
         <div className="lg:hidden">
+          <Horizon />
           <Link href="/welcome" className="w-fit rounded-md" aria-label="Synapse home">
             <Brand />
           </Link>
         </div>
-        <div className="mx-auto flex w-full max-w-[360px] flex-1 flex-col justify-center py-10">
+        <div className="auth-content mx-auto flex w-full max-w-[388px] flex-1 flex-col justify-center py-10">
           <p className="eyebrow">{mode === "sign-in" ? "Sign in" : "Get started"}</p>
-          <h1 className="mt-3 font-serif text-[52px] leading-[0.98] tracking-[-0.02em] text-fg">
-            {mode === "sign-in" ? (
-              <>
-                Welcome <span className="italic">back.</span>
-              </>
-            ) : (
-              <>
-                Hand it <span className="italic">off.</span>
-              </>
-            )}
+          <h1 className="mt-3 text-[36px] font-semibold leading-tight tracking-[-0.05em] text-fg">
+            {mode === "sign-in" ? <>Welcome back</> : <>Create your account</>}
           </h1>
           <p className="mt-3 mb-9 text-14 text-fg-muted">
             {mode === "sign-in"
               ? "Sign in to pick up where you left off."
-              : "It takes a minute. Bring a task."}
+              : "Set up your personal Synapse workspace."}
           </p>
 
           {socials.length > 0 ? (
@@ -153,6 +151,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
                 <Field label="Name" htmlFor="name">
                   <input
                     id="name"
+                    placeholder="Your name"
                     className="input h-11"
                     autoComplete="name"
                     value={name}
@@ -163,6 +162,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
               <Field label="Email" htmlFor="email">
                 <input
                   id="email"
+                  placeholder="you@company.com"
                   type="email"
                   required
                   className="input h-11"

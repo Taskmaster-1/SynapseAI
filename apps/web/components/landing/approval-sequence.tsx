@@ -81,7 +81,7 @@ export function ApprovalSequence() {
     <section
       ref={section}
       aria-labelledby="moment-title"
-      className="landing-sheet z-10 bg-field-amber text-ink lg:h-[340vh]"
+      className="landing-sheet z-10 bg-[#e9f1ff] text-ink lg:h-[250vh] motion-reduce:lg:h-auto"
     >
       <div className="top-0 flex min-h-dvh items-center lg:sticky lg:h-dvh">
         <div className="mx-auto grid w-full max-w-[1280px] gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:py-0">

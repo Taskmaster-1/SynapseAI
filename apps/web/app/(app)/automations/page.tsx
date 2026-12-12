@@ -105,9 +105,10 @@ export default function AutomationsPage() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Runs on its own"
+        art="automations"
+        eyebrow="Workflows"
         title="Automations"
-        description="Prompts that run on a schedule, when an email arrives, or when another app calls a webhook, plus the reminders and follow-ups you asked for in chat. Anything that needs your OK waits in the Inbox."
+        description="Run tasks on a schedule, when email arrives or from a webhook. Review requests in your inbox."
         actions={
           <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
             <Plus />
@@ -208,7 +209,7 @@ function AutomationCard({
   return (
     <article
       className={cx(
-        "flex overflow-hidden rounded-[16px] border border-line bg-surface",
+        "interactive-card flex overflow-hidden rounded-[16px] border border-line bg-surface",
         !a.enabled && "bg-surface/60",
       )}
     >
@@ -224,7 +225,7 @@ function AutomationCard({
           <div className="min-w-0 flex-1">
             <h2
               className={cx(
-                "font-serif text-[24px] leading-[1.1]",
+                "text-[18px] font-semibold leading-tight tracking-[-0.025em]",
                 a.enabled ? "text-fg" : "text-fg-muted",
               )}
             >
@@ -611,11 +612,11 @@ function OnceStub({ automation: a }: { automation: Automation }) {
     <div
       aria-hidden="true"
       className={cx(
-        "hidden w-[112px] shrink-0 flex-col items-center justify-center border-r border-dashed border-line-strong bg-sunken/60 px-3 text-center sm:flex",
+        "hidden w-[112px] shrink-0 flex-col items-center justify-center border-r border-line bg-accent-soft/55 px-3 text-center sm:flex",
         !a.enabled && "opacity-60",
       )}
     >
-      <span className="tabular font-serif text-[34px] leading-none text-fg">
+      <span className="tabular text-[27px] font-medium tracking-[-0.04em] leading-none text-accent">
         {part({ hour: "2-digit", minute: "2-digit" })}
       </span>
       <span className="mt-1.5 font-mono text-[10px] leading-tight tracking-[0.1em] text-fg-faint uppercase">
@@ -632,12 +633,14 @@ function ScheduleStub({ cron, enabled }: { cron: string; enabled: boolean }) {
     <div
       aria-hidden="true"
       className={cx(
-        "hidden w-[112px] shrink-0 flex-col items-center justify-center border-r border-dashed border-line-strong bg-sunken/60 px-3 text-center sm:flex",
+        "hidden w-[112px] shrink-0 flex-col items-center justify-center border-r border-line bg-accent-soft/55 px-3 text-center sm:flex",
         !enabled && "opacity-60",
       )}
     >
       {at ? (
-        <span className="tabular font-serif text-[34px] leading-none text-fg">{at}</span>
+        <span className="tabular text-[27px] font-medium tracking-[-0.04em] leading-none text-accent">
+          {at}
+        </span>
       ) : (
         <Repeat className="size-6 text-fg-faint" />
       )}
@@ -937,7 +940,7 @@ function EventStub({ trigger, enabled }: { trigger: AutomationTrigger; enabled: 
     <div
       aria-hidden="true"
       className={cx(
-        "hidden w-[112px] shrink-0 flex-col items-center justify-center border-r border-dashed border-line-strong bg-sunken/60 px-3 text-center sm:flex",
+        "hidden w-[112px] shrink-0 flex-col items-center justify-center border-r border-line bg-accent-soft/55 px-3 text-center sm:flex",
         !enabled && "opacity-60",
       )}
     >
@@ -975,14 +978,12 @@ function Gallery({ first, onUse }: { first: boolean; onUse: (t: AutomationTempla
   const shown = categories.filter((c) => category === null || c === category);
 
   return (
-    <section className={first ? "" : "mt-14"} aria-labelledby="gallery-h">
+    <section className={first ? "" : "mt-10"} aria-labelledby="gallery-h">
       <SectionTitle>
-        <span id="gallery-h">{first ? "Start with a template" : "More ideas"}</span>
+        <span id="gallery-h">{first ? "Start with a template" : "Template gallery"}</span>
       </SectionTitle>
       <p className="mb-5 max-w-[36rem] text-14 text-fg-muted">
-        Starting points you can edit before they run. They work as you, under your approval rules:
-        drafts are saved for you to review, and with the default rules nothing is sent, changed or
-        deleted until you approve it.
+        Choose a template and customize its instructions before turning it on.
       </p>
       {data.error ? <ErrorNote>{errorMessage(data.error)}</ErrorNote> : null}
       {!templates ? (
@@ -1054,12 +1055,14 @@ function TemplateCard({
   const missing = t.missing[0];
   const blocked = missing === "google" && !googleAvailable;
   return (
-    <article className="flex w-full flex-col rounded-[16px] border border-line bg-surface p-4">
+    <article className="interactive-card flex w-full flex-col rounded-[16px] border border-line bg-surface p-4">
       <p className="flex items-center gap-1.5 font-mono text-[10.5px] tracking-[0.1em] text-fg-faint uppercase">
         <Icon className="size-3.5" />
         {triggerLabel(t)}
       </p>
-      <h4 className="mt-2.5 font-serif text-[21px] leading-[1.1] text-fg">{t.name}</h4>
+      <h4 className="mt-2.5 text-16 font-semibold tracking-[-0.015em] leading-tight text-fg">
+        {t.name}
+      </h4>
       <p className="mt-1 flex-1 text-13 text-fg-muted">{t.outcome}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
         <span className="flex min-w-0 flex-1 flex-wrap gap-1">

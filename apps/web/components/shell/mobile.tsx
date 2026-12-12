@@ -69,7 +69,7 @@ export function MobileTopBar() {
   }, []);
   return (
     <>
-      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line px-2 md:hidden">
+      <div className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-2 md:hidden">
         <button
           type="button"
           className="btn btn-ghost btn-icon"
@@ -112,12 +112,12 @@ export function BottomTabs() {
     <>
       <nav
         aria-label="Primary"
-        className="flex h-14 shrink-0 items-stretch border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="mobile-tabs flex h-[calc(58px+env(safe-area-inset-bottom))] shrink-0 items-stretch border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <Link
           href="/"
           aria-current={pathname === "/" ? "page" : undefined}
-          className={cx(tab, pathname === "/" ? "text-fg" : "text-fg-faint")}
+          className={cx(tab, pathname === "/" ? "text-accent" : "text-fg-faint")}
         >
           <House className="size-5" />
           Home
@@ -125,7 +125,7 @@ export function BottomTabs() {
         <Link
           href="/inbox"
           aria-current={pathname === "/inbox" ? "page" : undefined}
-          className={cx(tab, "relative", pathname === "/inbox" ? "text-fg" : "text-fg-faint")}
+          className={cx(tab, "relative", pathname === "/inbox" ? "text-accent" : "text-fg-faint")}
         >
           <span className="relative">
             <Inbox className="size-5" />
@@ -139,7 +139,7 @@ export function BottomTabs() {
         </Link>
         <button
           type="button"
-          className={cx(tab, pathname.startsWith("/t/") ? "text-fg" : "text-fg-faint")}
+          className={cx(tab, pathname.startsWith("/t/") ? "text-accent" : "text-fg-faint")}
           onClick={() => window.dispatchEvent(new Event("synapse:open-drawer"))}
         >
           <ListTodo className="size-5" />
@@ -147,7 +147,7 @@ export function BottomTabs() {
         </button>
         <button
           type="button"
-          className={cx(tab, moreActive ? "text-fg" : "text-fg-faint")}
+          className={cx(tab, moreActive ? "text-accent" : "text-fg-faint")}
           onClick={() => setMore(true)}
           aria-expanded={more}
         >

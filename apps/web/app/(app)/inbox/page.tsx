@@ -14,9 +14,10 @@ import { ApprovalBatch, PLAN_TOOL } from "@/components/approval/checklist";
 import { LearnPrompt, SuggestionStrip } from "@/components/approval/learned-rules";
 import { UndoCountdown, type UndoTarget, useTimeLeft } from "@/components/approval/undo-window";
 import { Markdown } from "@/components/markdown";
+import { SectionArt } from "@/components/section-art";
 import { EffectPill, Kbd, Monogram, Pill, Skeleton, StatusDot } from "@/components/ui";
 import { type Approval, api } from "@/lib/api";
-import { cx, formatDateTime, formatRelative, splitToolName } from "@/lib/format";
+import { cx, formatDateTime, formatRelative, toolDisplaySource } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 import { useMedia } from "@/lib/use-media";
 import { useWorkspace } from "@/lib/workspace";
@@ -92,7 +93,7 @@ export default function InboxPage() {
   const [decided, setDecided] = useState<Record<string, Decided>>({});
   const [selected, setSelected] = useState<string | null>(null);
   const [mobileDetail, setMobileDetail] = useState(false);
-  const desktop = useMedia("(min-width: 768px)");
+  const desktop = useMedia("(min-width: 1024px)");
   const card = useRef<ApprovalHandle>(null);
 
   // Items stay in the list (as receipts) after you decide them, for this visit.
@@ -236,19 +237,21 @@ export default function InboxPage() {
     (withSecond ? ` · ${withSecond === 1 ? "one" : withSecond} waiting for a second approval` : "");
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="inbox-surface flex h-full min-h-0">
       <section
         aria-label="Approvals"
         className={cx(
-          "flex min-h-0 w-full flex-col border-line md:w-[340px] md:shrink-0 md:border-r lg:w-[380px]",
-          mobileDetail && "hidden md:flex",
+          "flex min-h-0 w-full flex-col border-line lg:w-[294px] lg:shrink-0 lg:border-r xl:w-[340px]",
+          mobileDetail && "hidden lg:flex",
         )}
       >
-        <header className="shrink-0 px-5 pt-8 pb-5 md:pt-10">
-          <h1 className="flex items-baseline gap-3 font-serif text-[44px] leading-none tracking-[-0.02em] text-fg md:text-[52px]">
-            Inbox
+        <header className="shrink-0 px-5 pt-8 pb-5 lg:pt-10">
+          <h1 className="flex items-center gap-3 text-[32px] font-semibold tracking-[-0.05em] text-fg">
+            <SectionArt kind="inbox" /> Inbox
             {pending.length > 0 ? (
-              <span className="text-attention italic tabular-nums">{pending.length}</span>
+              <span className="rounded-full bg-attention-soft px-2.5 py-0.5 text-13 font-medium tracking-normal text-attention tabular-nums">
+                {pending.length}
+              </span>
             ) : null}
           </h1>
           <p className="mt-2.5 text-13 text-fg-muted">
@@ -272,7 +275,7 @@ export default function InboxPage() {
               ))}
             </div>
           ) : empty ? (
-            <div className="px-2 md:hidden">
+            <div className="px-2 lg:hidden">
               <InboxEmpty heading={false} />
             </div>
           ) : (
@@ -304,7 +307,7 @@ export default function InboxPage() {
                   {g.items.map((a) => {
                     const d = decided[a.toolCallId];
                     const on = a.toolCallId === selected;
-                    const { source } = splitToolName(a.name);
+                    const source = toolDisplaySource(a.name);
                     return (
                       <li key={a.toolCallId} className="relative">
                         <button
@@ -317,7 +320,7 @@ export default function InboxPage() {
                           className={cx(
                             "relative flex w-full flex-col gap-2 rounded-[8px] px-3.5 py-3 text-left transition-[background-color,box-shadow,translate] duration-150",
                             on
-                              ? "bg-surface shadow-[var(--slip-shadow)] md:translate-x-1"
+                              ? "bg-attention-soft/60 ring-1 ring-attention/20"
                               : d
                                 ? "hover:bg-hover"
                                 : "bg-surface/60 shadow-[0_0_0_1px_var(--line)] hover:bg-surface",
@@ -331,7 +334,7 @@ export default function InboxPage() {
                           ) : null}
                           <span
                             className={cx(
-                              "line-clamp-2 font-serif text-[19px] leading-[1.2] text-fg",
+                              "line-clamp-2 text-13 font-semibold leading-snug text-fg",
                               d && "text-fg-muted",
                             )}
                           >
@@ -393,7 +396,7 @@ export default function InboxPage() {
           ) : null}
         </div>
         {!empty && !loading ? (
-          <footer className="hidden shrink-0 items-center gap-3 border-t border-line px-5 py-2.5 text-12 text-fg-faint md:flex">
+          <footer className="hidden shrink-0 items-center gap-3 border-t border-line px-5 py-2.5 text-12 text-fg-faint lg:flex">
             <span className="inline-flex items-center gap-1">
               <Kbd>j</Kbd>
               <Kbd>k</Kbd> move
@@ -414,19 +417,22 @@ export default function InboxPage() {
       <section
         aria-label="Selected approval"
         className={cx(
-          "scroll-thin min-h-0 min-w-0 flex-1 overflow-y-auto",
-          !mobileDetail && "hidden md:block",
+          "scroll-thin min-h-0 min-w-0 flex-1 overflow-y-auto bg-[var(--rail)]",
+          !mobileDetail && "hidden lg:block",
         )}
       >
         {empty ? (
-          <div className="mx-auto max-w-[560px] px-8 pt-16 md:pt-24">
+          <div className="mx-auto max-w-[560px] px-8 pt-16 lg:pt-24">
             <InboxEmpty />
           </div>
         ) : current ? (
-          <div className="mx-auto w-full max-w-[720px] px-4 pt-4 pb-12 md:px-8 md:pt-10">
+          <div
+            key={current.toolCallId}
+            className="panel-enter mx-auto w-full max-w-[750px] px-4 pt-4 pb-12 xl:px-8 lg:pt-10"
+          >
             <button
               type="button"
-              className="btn btn-ghost btn-sm -ml-2 mb-3 md:hidden"
+              className="btn btn-ghost btn-sm -ml-2 mb-3 lg:hidden"
               onClick={() => setMobileDetail(false)}
             >
               <ArrowLeft className="size-3.5" />

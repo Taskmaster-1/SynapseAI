@@ -7,6 +7,7 @@ import { ServiceWorker } from "@/components/service-worker";
 import { ToastProvider } from "@/components/toast";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme-boot";
 import "./globals.css";
+import "./experience.css";
 
 const serif = Instrument_Serif({
   subsets: ["latin"],
@@ -17,6 +18,7 @@ const serif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.PUBLIC_URL || `http://localhost:${process.env.PORT || "3000"}`),
   title: { default: "Synapse", template: "%s · Synapse" },
   description: "An agent workspace: hand off tasks, watch them happen, approve what acts.",
   // Installed to the Home Screen (iOS needs this for push notifications).
@@ -26,7 +28,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#F4F1EA",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

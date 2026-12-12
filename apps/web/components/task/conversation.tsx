@@ -153,7 +153,7 @@ function UserMessage({ message, queued }: { message: UiMessage; queued: boolean 
         className={cx(
           "max-w-[64ch] break-words whitespace-pre-wrap text-fg",
           short
-            ? "font-serif text-[23px] leading-[1.3] tracking-[-0.005em] md:text-[26px]"
+            ? "text-[18px] font-medium leading-[1.4] tracking-[-0.025em] md:text-[21px]"
             : "border-l-2 border-fg pl-4 text-14 leading-[1.65]",
         )}
       >
@@ -423,7 +423,7 @@ export function RunReceipt({
     >
       <div aria-hidden="true" />
       <div className="max-w-[340px] drop-shadow-[0_14px_18px_rgb(0_0_0/0.14)]">
-        <div className="landing-receipt bg-surface px-6 pt-8 pb-9 font-mono text-[12px] leading-[1.55] text-fg">
+        <div className="landing-receipt bg-sunken px-6 pt-8 pb-9 font-mono text-[12px] leading-[1.55] text-fg">
           <div className="text-center">
             <BrandGlyph className="mx-auto size-5 text-fg" />
             <p className="mt-2 tracking-[0.2em] uppercase">Task receipt</p>

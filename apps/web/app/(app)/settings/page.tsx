@@ -148,10 +148,10 @@ export default function SettingsPage() {
 
   return (
     <Page wide>
-      <PageHeader eyebrow="Your workspace" title="Settings" />
-      <div className="flex flex-col gap-8 md:flex-row md:gap-12">
-        <nav aria-label="Settings sections" className="md:w-52 md:shrink-0">
-          <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-col md:gap-px md:overflow-visible md:px-0">
+      <PageHeader art="settings" eyebrow="Your workspace" title="Settings" />
+      <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
+        <nav aria-label="Settings sections" className="lg:w-48 lg:shrink-0">
+          <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
             {SECTIONS.map((x) => (
               <li key={x.id} className="shrink-0">
                 <button
@@ -160,13 +160,13 @@ export default function SettingsPage() {
                   data-section={x.id}
                   onClick={() => go(x.id)}
                   className={cx(
-                    "flex h-9 w-full items-center gap-2.5 rounded-full px-3.5 text-13 whitespace-nowrap transition-colors duration-150",
+                    "flex h-9 w-full items-center gap-2.5 rounded-[9px] px-3.5 text-13 whitespace-nowrap transition-colors duration-150",
                     section === x.id
-                      ? "bg-fg font-medium text-canvas"
+                      ? "bg-accent-soft font-semibold text-accent"
                       : "text-fg-muted hover:bg-hover hover:text-fg",
                   )}
                 >
-                  <span className={section === x.id ? "text-canvas" : "text-fg-faint"}>
+                  <span className={section === x.id ? "text-accent" : "text-fg-faint"}>
                     {x.icon}
                   </span>
                   {x.label}
@@ -175,13 +175,12 @@ export default function SettingsPage() {
             ))}
           </ul>
         </nav>
-        <div className="min-w-0 flex-1 md:max-w-[680px]">
+        <div
+          key={section}
+          className="panel-enter min-w-0 flex-1 rounded-[18px] border-line bg-surface lg:max-w-[750px] lg:border lg:p-7"
+        >
           <header className="mb-8">
-            <p className="eyebrow">
-              {String(SECTIONS.findIndex((x) => x.id === section) + 1).padStart(2, "0")} /{" "}
-              {String(SECTIONS.length).padStart(2, "0")}
-            </p>
-            <h2 className="mt-2 font-serif text-[36px] leading-none tracking-[-0.01em] text-fg">
+            <h2 className="text-[23px] font-semibold leading-tight tracking-[-0.035em] text-fg">
               {meta.label}
             </h2>
             <p className="mt-2 text-14 text-fg-muted">{meta.blurb}</p>
@@ -436,7 +435,9 @@ function Models({ settings, save, known }: { settings: Settings; save: SaveFn; k
   return (
     <div className="space-y-10">
       <section>
-        <h3 className="font-serif text-[24px] leading-tight text-fg">Model order</h3>
+        <h3 className="text-[18px] font-semibold tracking-tight leading-tight text-fg">
+          Model order
+        </h3>
         <p className="mt-1 mb-4 text-13 text-fg-muted">
           Tried top to bottom. If one is down or out of credit, the next takes over.
         </p>
@@ -569,7 +570,9 @@ function Models({ settings, save, known }: { settings: Settings; save: SaveFn; k
       </section>
 
       <section>
-        <h3 className="font-serif text-[24px] leading-tight text-fg">Provider keys</h3>
+        <h3 className="text-[18px] font-semibold tracking-tight leading-tight text-fg">
+          Provider keys
+        </h3>
         <p className="mt-1 mb-4 text-13 text-fg-muted">
           Stored encrypted and never shown again. Leave unset to use the server's keys, if it has
           any.
@@ -757,8 +760,8 @@ function Budgets({ settings, save }: { settings: Settings; save: SaveFn }) {
 function Appearance() {
   const [theme, setTheme] = useTheme();
   const options: { value: ThemePref; label: string; icon: ReactNode; note: string }[] = [
-    { value: "light", label: "Light", icon: <Sun />, note: "Paper and ink. The default." },
-    { value: "dark", label: "Dark", icon: <Moon />, note: "Warm, for late nights." },
+    { value: "light", label: "Light", icon: <Sun />, note: "Light by default." },
+    { value: "dark", label: "Dark", icon: <Moon />, note: "Deep navy backgrounds." },
     { value: "system", label: "System", icon: <Monitor />, note: "Follows your device." },
   ];
   return (
@@ -774,7 +777,7 @@ function Appearance() {
             className={cx(
               "relative flex flex-col items-start gap-3 rounded-[16px] border bg-surface p-3 text-left transition-[border-color,box-shadow] duration-150",
               on
-                ? "border-fg shadow-[0_0_0_1px_var(--fg)]"
+                ? "border-accent shadow-[0_0_0_1px_var(--accent)]"
                 : "border-line hover:border-line-strong",
             )}
           >
@@ -783,7 +786,7 @@ function Appearance() {
               <span className="text-fg-muted">{o.icon}</span>
               {o.label}
               {on ? (
-                <span className="ml-auto grid size-5 place-items-center rounded-full bg-fg text-canvas">
+                <span className="ml-auto grid size-5 place-items-center rounded-full bg-accent text-on-accent">
                   <Check className="size-3" strokeWidth={2.75} />
                 </span>
               ) : null}
@@ -798,18 +801,18 @@ function Appearance() {
 
 function ThemeSwatch({ kind }: { kind: ThemePref }) {
   const light = {
-    canvas: "#f4f1ea",
-    surface: "#fffdf8",
-    line: "#e2dccf",
-    fg: "#15140f",
-    accent: "#3b48cc",
+    canvas: "#f7f9fc",
+    surface: "#ffffff",
+    line: "#e5e9f1",
+    fg: "#131e34",
+    accent: "#315de3",
   };
   const dark = {
-    canvas: "#13120f",
-    surface: "#1c1b17",
-    line: "#2b2924",
-    fg: "#efeae0",
-    accent: "#8b95ff",
+    canvas: "#101521",
+    surface: "#181f2e",
+    line: "#2a3549",
+    fg: "#edf2fc",
+    accent: "#8aabff",
   };
   const pane = (c: typeof light) => (
     <div className="flex h-full flex-1 gap-1 p-1.5" style={{ background: c.canvas }}>
@@ -828,7 +831,7 @@ function ThemeSwatch({ kind }: { kind: ThemePref }) {
           Aa
         </div>
         <div className="mt-1 h-1 w-2/3 rounded-full" style={{ background: c.line }} />
-        <div className="mt-1.5 h-1.5 w-6 rounded-full" style={{ background: c.fg }} />
+        <div className="mt-1.5 h-1.5 w-6 rounded-full" style={{ background: c.accent }} />
       </div>
     </div>
   );

@@ -352,19 +352,16 @@ function Proof() {
 
 function RealApp() {
   return (
-    <section id="tour" className="landing-sheet z-[55] bg-sage text-ink">
+    <section id="tour" className="landing-sheet z-[5] scroll-mt-16 bg-paper text-ink">
       <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[0.62fr_1.38fr] lg:gap-16 lg:py-32">
         <Reveal>
-          <Eyebrow>Not a mockup</Eyebrow>
+          <Eyebrow>Product tour</Eyebrow>
           <h2 className="mt-4 font-serif text-[clamp(44px,5.6vw,84px)] leading-[0.95] tracking-[-0.025em]">
-            This is <span className="italic">the app.</span>
+            Inside <span className="text-accent italic">Synapse.</span>
           </h2>
           <p className="mt-6 max-w-[360px] text-[17px] leading-relaxed opacity-75">
-            Captured from a local install with the demo data. Run{" "}
-            <code className="rounded bg-ink/10 px-1.5 py-0.5 font-mono text-[14px]">
-              bun run seed
-            </code>{" "}
-            and you get the same.
+            Follow a task from the first request to the final receipt. See the draft, review the
+            details and decide what happens next.
           </p>
         </Reveal>
         <Reveal delay={150} className="min-w-0">
@@ -379,7 +376,7 @@ function RealApp() {
 
 function SelfHost() {
   return (
-    <section id="self-host" className="landing-sheet z-[60] bg-ink text-paper">
+    <section id="self-host" className="scroll-mt-16 landing-sheet z-[60] bg-ink text-paper">
       <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:py-32">
         <Reveal>
           <Eyebrow>Self-host</Eyebrow>
@@ -453,6 +450,7 @@ export function Landing({ stars }: { stars: number | null }) {
     <MarketingFrame stars={stars}>
       <Hero stars={stars} />
       <Ticker />
+      <RealApp />
       <div id="moment">
         <ApprovalSequence />
       </div>
@@ -466,7 +464,6 @@ export function Landing({ stars }: { stars: number | null }) {
       <WhySynapse />
       <WorksWith />
       <Proof />
-      <RealApp />
       <SelfHost />
       <Close stars={stars} />
     </MarketingFrame>

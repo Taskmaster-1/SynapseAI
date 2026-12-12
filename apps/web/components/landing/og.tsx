@@ -20,8 +20,8 @@ export function marketingOgImage({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#f4f1ea",
-        color: "#15140f",
+        background: "#f2f6ff",
+        color: "#131e34",
         padding: "72px 80px",
       }}
     >
@@ -30,13 +30,13 @@ export function marketingOgImage({
           <path
             d="M4.4 11.6 8.3 15.3 15.6 6.7"
             fill="none"
-            stroke="#15140f"
+            stroke="#131e34"
             strokeWidth="2.3"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="4.4" cy="11.6" r="2.3" fill="#15140f" />
-          <circle cx="15.6" cy="6.7" r="2.6" fill="#3b48cc" />
+          <circle cx="4.4" cy="11.6" r="2.3" fill="#131e34" />
+          <circle cx="15.6" cy="6.7" r="2.6" fill="#315de3" />
         </svg>
         Synapse
         <span style={{ marginLeft: "auto", fontSize: 22, letterSpacing: 3, opacity: 0.6 }}>
@@ -47,7 +47,7 @@ export function marketingOgImage({
         {lines.map((l) => (
           <span key={l}>{l}</span>
         ))}
-        <span style={{ color: "#3b48cc" }}>{accent}</span>
+        <span style={{ color: "#315de3" }}>{accent}</span>
       </div>
       <div style={{ display: "flex", fontSize: 26, opacity: 0.65 }}>
         Open source · MIT · self-hosted · github.com/Taskmaster-1/SynapseAI

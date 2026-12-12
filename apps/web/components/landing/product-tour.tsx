@@ -10,7 +10,7 @@ const FRAMES = [
     src: "/product/home.webp",
     path: "/",
     label: "Brief",
-    caption: "Home is a briefing: what needs you, what ran, what it cost.",
+    caption: "Check pending approvals, recent tasks and spending at a glance.",
   },
   {
     src: "/product/task.webp",
@@ -21,14 +21,14 @@ const FRAMES = [
   {
     src: "/product/approved.webp",
     path: "/inbox",
-    label: "Sign",
-    caption: "Approve with one click or ⌘↵. Edit first if you want your words.",
+    label: "Review",
+    caption: "Check the recipient and draft. Edit, approve or decline from your inbox.",
   },
   {
     src: "/product/receipt.webp",
     path: "/t/…",
     label: "Receipt",
-    caption: "Every run ends with a receipt: steps, tools, tokens and cost.",
+    caption: "Each completed run has a receipt with the tools, tokens and cost.",
   },
 ] as const;
 
@@ -62,8 +62,8 @@ export function ProductTour() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="overflow-hidden rounded-[14px] bg-paper shadow-[0_40px_80px_-30px_rgb(21_20_15/0.45),0_0_0_1px_rgb(21_20_15/0.08)]">
-        <div className="flex items-center gap-3 border-b border-ink/10 bg-[#ebe6db] px-4 py-2.5">
+      <div className="overflow-hidden rounded-[14px] bg-paper shadow-[0_40px_80px_-30px_rgb(28_54_106/0.26),0_0_0_1px_rgb(21_20_15/0.08)]">
+        <div className="flex items-center gap-3 border-b border-ink/10 bg-sunken px-4 py-2.5">
           <span className="flex gap-1.5" aria-hidden="true">
             <span className="size-2.5 rounded-full bg-ink/15" />
             <span className="size-2.5 rounded-full bg-ink/15" />
