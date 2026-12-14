@@ -55,6 +55,25 @@ describe("riskFacts", () => {
     ).toEqual(["Reaches 2 people"]);
   });
 
+  test("only new calendar events with no guests skip invitation warnings", () => {
+    const call = { name: "calendar_create_event", effect: "send" as const };
+    for (const input of [{ title: "Review" }, { attendees: [] }]) {
+      expect(riskFacts({ ...call, input, tainted: true })).toEqual([
+        "No guests will be invited",
+        "After reading outside content",
+      ]);
+    }
+    const warning = "Can't be unsent once it goes";
+    expect(riskFacts({ ...call, input: { attendees: ["a@x.io"] } })).toEqual([
+      "Reaches 1 person",
+      warning,
+    ]);
+    expect(riskFacts({ ...call, input: { attendees: ["unknown"] } })).toContain(warning);
+    expect(
+      riskFacts({ ...call, name: "calendar_update_event", input: { title: "Review" } }),
+    ).toContain(warning);
+  });
+
   test("destructive actions can't be undone; at most three facts", () => {
     expect(
       riskFacts({ name: "github_delete_repo", effect: "destructive", input: { repo: "x" } }),

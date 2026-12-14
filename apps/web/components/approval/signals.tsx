@@ -43,7 +43,7 @@ export function timeLeft(ms: number): string {
 }
 
 /** Reassuring facts ("Only people at acme.com") read calmer than warnings. */
-const calm = (fact: string) => fact.startsWith("Only ");
+const calm = (fact: string) => fact.startsWith("Only ") || fact === "No guests will be invited";
 
 export function RiskChips({ facts, className }: { facts: string[]; className?: string }) {
   if (facts.length === 0) return null;

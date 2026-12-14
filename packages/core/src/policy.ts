@@ -101,7 +101,7 @@ const EFFECT_REASONS: Record<Effect, Record<Decision, string>> = {
   },
   send: {
     allow: "Sending is allowed under your defaults.",
-    ask: "Sending anything on your behalf asks for approval by default.",
+    ask: "Actions that can send messages or invitations ask for approval by default.",
     block: "Sending is blocked under your defaults.",
   },
   destructive: {

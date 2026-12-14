@@ -420,6 +420,47 @@ function scheduledTime(when: unknown, timezone: unknown): string {
   return `${local} ${offset === 0 ? "UTC" : `UTC${m![1]}${m![2]}:${m![3]}`}`;
 }
 
+/** Preserve all-day dates and floating local times without inventing a time zone. */
+function calendarTime(value: unknown, zone: unknown) {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::00(?:\.0+)?)?(Z|[+-]\d{2}:?\d{2})$/.test(value)
+  )
+    return <Value value={value} />;
+  return (
+    <time dateTime={value} title={value}>
+      {scheduledTime(value, zone)}
+    </time>
+  );
+}
+
+function CalendarView({ obj }: { obj: Obj }) {
+  const keys = ["title", "start", "end", "timeZone", "attendees"];
+  return (
+    <div className="space-y-3">
+      <dl className="space-y-2 rounded-xl border border-line bg-sunken/50 p-3.5">
+        {keys
+          .filter((key) => key in obj)
+          .map((key) => (
+            <div key={key} className="flex items-baseline gap-3">
+              <dt className="w-16 shrink-0 text-13 text-fg-muted">
+                {key === "attendees" ? "Guests" : label(key)}
+              </dt>
+              <dd className="min-w-0 flex-1 text-14 text-fg [overflow-wrap:anywhere]">
+                {key === "start" || key === "end" ? (
+                  calendarTime(obj[key], obj.timeZone)
+                ) : (
+                  <Value value={obj[key]} />
+                )}
+              </dd>
+            </div>
+          ))}
+      </dl>
+      <Fields obj={obj} skip={keys} />
+    </div>
+  );
+}
+
 /** Scheduling for later: what kind, when, how often, then the instructions as a page. */
 function ScheduleView({ obj }: { obj: Obj }) {
   const reminder = obj.kind === "reminder";
@@ -455,6 +496,7 @@ const SHEET_WRITES = new Set(["sheets_append", "sheets_update", "sheets_create"]
 
 /** Tool input rendered as something a person reads, not JSON. `tool` picks a tailored view. */
 export function PayloadView({ input, tool }: { input: unknown; tool?: string }) {
+  if (tool === "calendar_create_event" && isPlainObject(input)) return <CalendarView obj={input} />;
   if (tool === "schedule_task" && isPlainObject(input)) return <ScheduleView obj={input} />;
   if (tool === "slack_post_message" && isPlainObject(input)) return <SlackPostView obj={input} />;
   if (tool === "drive_create_doc" && isPlainObject(input)) return <DocView obj={input} />;

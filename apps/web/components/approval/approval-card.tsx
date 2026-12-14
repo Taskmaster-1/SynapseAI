@@ -135,11 +135,6 @@ export function ApprovalCard(props: ApprovalCardProps) {
       : null;
   /** A team rule says an admin decides: both approvals of a two-person sign-off are admins'. */
   const approverIsAdmin = props.meta?.approver === "admin" || !!props.waitingForAdmin;
-  const facts = factsFor(
-    { name, effect, input, tainted },
-    props.meta,
-    props.requester?.email ?? user?.email,
-  );
 
   /** The input as currently edited, or an error. */
   function edited(): { value: unknown } | { error: string } {
@@ -160,6 +155,15 @@ export function ApprovalCard(props: ApprovalCardProps) {
   }
   const current = edited();
   const isEdited = "value" in current && !sameJson(current.value, input);
+  // Server facts describe the original request. Recalculate as recipients change.
+  const facts =
+    "value" in current
+      ? factsFor(
+          { name, effect, input: current.value, tainted },
+          isEdited ? undefined : props.meta,
+          props.requester?.email ?? user?.email,
+        )
+      : [];
 
   function startEdit() {
     setMode("edit");

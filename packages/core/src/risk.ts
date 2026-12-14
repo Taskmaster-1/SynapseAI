@@ -177,6 +177,15 @@ export function riskFacts(call: RiskInput): string[] {
   const facts: string[] = [];
   const domain = call.domain?.toLowerCase() || null;
   const recipients = recipientsIn(call.input as JSONValue);
+  const attendees = (call.input as { attendees?: unknown } | null)?.attendees;
+  const noInvites =
+    call.name === "calendar_create_event" &&
+    call.effect === "send" &&
+    !!call.input &&
+    typeof call.input === "object" &&
+    !Array.isArray(call.input) &&
+    (attendees === undefined || (Array.isArray(attendees) && attendees.length === 0)) &&
+    recipients.length === 0;
   const linear = call.name.startsWith("linear_") ? linearFact(call) : null;
 
   if (recipients.length > 0 && (call.effect === "send" || call.effect === "write")) {
@@ -187,6 +196,8 @@ export function riskFacts(call: RiskInput): string[] {
     } else {
       facts.push(`Reaches ${people(recipients.length)}`);
     }
+  } else if (noInvites) {
+    facts.push("No guests will be invited");
   } else if (call.name === "slack_post_message") {
     facts.push(slackFact(call.input));
   } else if (GITHUB_WRITES.has(call.name)) {
@@ -204,7 +215,7 @@ export function riskFacts(call: RiskInput): string[] {
   if (call.name.startsWith("sheets_") && call.effect !== "read") facts.push(...sheetFacts(call));
 
   if (call.effect === "destructive") facts.push("Can't be undone");
-  else if (call.effect === "send") facts.push("Can't be unsent once it goes");
+  else if (call.effect === "send" && !noInvites) facts.push("Can't be unsent once it goes");
   else if (call.effect === "write" && IRREVERSIBLE.test(call.name))
     facts.push("May not be reversible");
 
