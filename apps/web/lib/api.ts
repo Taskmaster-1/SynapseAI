@@ -344,7 +344,7 @@ export type ProviderName = "anthropic" | "openai" | "google" | "gateway";
 
 export interface Settings {
   instructions: string | null;
-  models: { chain: string[]; defaultChain?: string[] };
+  models: { chain: string[]; defaultChain?: string[]; configured: string | null };
   budgets: { perRunUsd: number | null; perDayUsd: number | null };
   providerKeys: Record<ProviderName, boolean>;
   /** Seconds an approved send or delete waits, with an Undo, before it runs. 0 is off. */
@@ -471,6 +471,9 @@ export interface AutomationTemplate {
 }
 
 export interface Onboarding {
+  /** First model with a configured provider in the effective chain. */
+  model: string | null;
+  hasIntegration: boolean;
   /** False when the server has no Google OAuth app configured. */
   googleAvailable: boolean;
   steps: { google: boolean; writingStyle: boolean; automation: boolean; approved: boolean };

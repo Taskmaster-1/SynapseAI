@@ -1,31 +1,43 @@
 import { schema } from "@synapse/db";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, isNotNull, ne } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AppEnv } from "../http";
+import { configuredModel } from "../user-models";
 
-/**
- * The getting-started checklist on Home, from real state: Google connected, a writing style
- * learned, an automation turned on, and an action the user approved.
- */
+/** The Home checklist and optional follow-ups, scoped to the signed-in user. */
 export const onboarding = new Hono<AppEnv>().get("/", async (c) => {
   const { config, database } = c.var.services;
   const { db } = database;
   const userId = c.var.user.id;
   const exists = async (q: Promise<unknown[]>) => (await q).length > 0;
-  const [google, writingStyle, automation, approved] = await Promise.all([
-    exists(
-      db
-        .select({ id: schema.integrations.id })
-        .from(schema.integrations)
-        .where(
-          and(
-            eq(schema.integrations.userId, userId),
-            eq(schema.integrations.provider, "google"),
-            eq(schema.integrations.status, "active"),
-          ),
+  const [[settings], active, slack, writingStyle, automation, approved] = await Promise.all([
+    db
+      .select({
+        models: schema.userSettings.models,
+        providerKeys: schema.userSettings.providerKeys,
+      })
+      .from(schema.userSettings)
+      .where(eq(schema.userSettings.userId, userId))
+      .limit(1),
+    db
+      .select({ provider: schema.integrations.provider })
+      .from(schema.integrations)
+      .where(and(eq(schema.integrations.userId, userId), eq(schema.integrations.status, "active"))),
+    config.slack
+      ? exists(
+          db
+            .select({ id: schema.slackAccounts.userId })
+            .from(schema.slackAccounts)
+            .where(
+              and(
+                eq(schema.slackAccounts.userId, userId),
+                eq(schema.slackAccounts.status, "active"),
+                isNotNull(schema.slackAccounts.userToken),
+              ),
+            )
+            .limit(1),
         )
-        .limit(1),
-    ),
+      : false,
     exists(
       db
         .select({ id: schema.memories.id })
@@ -54,7 +66,10 @@ export const onboarding = new Hono<AppEnv>().get("/", async (c) => {
         .limit(1),
     ),
   ]);
+  const google = Boolean(config.google) && active.some((item) => item.provider === "google");
   return c.json({
+    model: configuredModel(config, settings),
+    hasIntegration: slack || active.some(({ provider }) => Boolean(config[provider])),
     googleAvailable: Boolean(config.google),
     steps: { google, writingStyle, automation, approved },
   });

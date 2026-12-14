@@ -9,10 +9,10 @@ import {
   CalendarDays,
   CalendarRange,
   Check,
+  Cpu,
   GitPullRequest,
   History,
   ListTodo,
-  LoaderCircle,
   Mail,
   Repeat,
   ShieldCheck,
@@ -88,7 +88,9 @@ function suggestionsFor(conns: Connection[] | undefined): string[] {
   return [...new Set([...out, ...GENERAL])].slice(0, 4);
 }
 
-const GUIDE_HIDDEN_KEY = "synapse-guide-hidden";
+const MODEL_SETTINGS = "/settings?section=models";
+const MEETING_PROMPT =
+  "Schedule a 30-minute meeting called Design review for tomorrow at 3 pm. Do not invite anyone.";
 
 export default function HomePage() {
   const router = useRouter();
@@ -100,6 +102,18 @@ export default function HomePage() {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [guideHidden, setGuideHidden] = useState(true);
+  const hiddenKey = user ? `synapse-guide-hidden:${user.id}` : null;
+  const modelMissing = onboarding.data?.model === null;
+  const refreshSetup = onboarding.reload;
+  const refreshConnections = conns.reload;
+  useEffect(() => {
+    const refresh = () => {
+      void refreshSetup();
+      void refreshConnections();
+    };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [refreshSetup, refreshConnections]);
   const composer = useRef<ComposerHandle>(null);
   const attach = useAttachments();
 
@@ -111,12 +125,13 @@ export default function HomePage() {
   }, [router]);
 
   useEffect(() => {
+    if (!hiddenKey) return;
     try {
-      setGuideHidden(localStorage.getItem(GUIDE_HIDDEN_KEY) === "1");
+      setGuideHidden(localStorage.getItem(hiddenKey) === "1");
     } catch {
       setGuideHidden(false);
     }
-  }, []);
+  }, [hiddenKey]);
 
   async function start(content: string, files: Attachment[] = []) {
     const text = withAttachments(content.trim(), files);
@@ -149,19 +164,21 @@ export default function HomePage() {
 
   // First-run guide: shown to new accounts until every step is done (or it's hidden).
   const hasTask = (tasks?.length ?? 0) > 0;
-  const steps = guideSteps(onboarding.data, (conns.data?.connections.length ?? 0) > 0);
+  const setup = onboarding.data;
+  const connected =
+    setup?.hasIntegration || conns.data?.connections.some((c) => c.status === "active");
   const showGuide =
     !guideHidden &&
-    steps !== null &&
+    setup &&
     conns.data !== undefined &&
     tasks !== null &&
     tasks.length < 5 &&
-    !steps.every((s) => s.done);
+    !setup.steps.approved;
 
   function hideGuide() {
     setGuideHidden(true);
     try {
-      localStorage.setItem(GUIDE_HIDDEN_KEY, "1");
+      if (hiddenKey) localStorage.setItem(hiddenKey, "1");
     } catch {
       // storage unavailable: hidden for this visit only
     }
@@ -221,13 +238,25 @@ export default function HomePage() {
           onSend={() => void start(draft, attach.ready)}
           attach={attach}
           sending={sending}
+          sendDisabled={modelMissing || (!setup && onboarding.loading)}
           placeholder="What would you like to get done?"
           autoFocus
           footer={
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="size-3.5 text-accent" />
-              Approval rules apply
-            </span>
+            modelMissing ? (
+              <Link
+                className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
+                href={MODEL_SETTINGS}
+                target={draft || attach.items.length ? "_blank" : undefined}
+              >
+                <Cpu className="size-4" /> Set up a model to start tasks{" "}
+                <ArrowUpRight className="size-3.5" />
+              </Link>
+            ) : (
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="size-3.5 text-accent" />
+                Approval rules apply
+              </span>
+            )
           }
         />
         <fieldset
@@ -259,12 +288,17 @@ export default function HomePage() {
         </fieldset>
       </section>
 
-      {showGuide && steps ? (
+      {showGuide ? (
         <FirstRunGuide
-          steps={steps}
+          setup={setup}
+          connected={Boolean(connected)}
           waiting={needs}
-          onChanged={() => void onboarding.reload()}
-          onWrite={() => composer.current?.focus()}
+          onWrite={() => {
+            if (setup.steps.google && !draft.trim() && !attach.items.length)
+              setDraft(MEETING_PROMPT);
+            composer.current?.focus();
+          }}
+          hasDraft={Boolean(draft.trim() || attach.items.length)}
           onHide={hideGuide}
         />
       ) : null}
@@ -314,6 +348,7 @@ export default function HomePage() {
                         return rest;
                       });
                       void reload();
+                      void refreshSetup();
                     }}
                   />
                 </li>
@@ -477,223 +512,155 @@ const lightScope = {
   "--mono-mix": "22%",
 } as CSSProperties;
 
-type GuideStepId = "google" | "tool" | "style" | "automation" | "approve";
-
-/**
- * The getting-started steps, from real state. Without Google on this server, the first
- * step is any connection and there's no writing style to learn.
- */
-function guideSteps(
-  o: Onboarding | undefined,
-  hasConnection: boolean,
-): { id: GuideStepId; done: boolean }[] | null {
-  if (!o) return null;
-  const rest = [
-    { id: "automation" as const, done: o.steps.automation },
-    { id: "approve" as const, done: o.steps.approved },
-  ];
-  if (!o.googleAvailable) return [{ id: "tool", done: hasConnection }, ...rest];
-  return [
-    { id: "google", done: o.steps.google },
-    { id: "style", done: o.steps.writingStyle },
-    ...rest,
-  ];
-}
-
-const FIELDS = ["var(--lilac)", "var(--sage)", "var(--blush)", "var(--field-amber)"];
-
 function FirstRunGuide({
-  steps,
+  setup,
+  connected,
   waiting,
-  onChanged,
   onWrite,
+  hasDraft,
   onHide,
 }: {
-  steps: { id: GuideStepId; done: boolean }[];
+  setup: Onboarding;
+  connected: boolean;
   waiting: number;
-  onChanged: () => void;
   onWrite: () => void;
+  hasDraft: boolean;
   onHide: () => void;
 }) {
-  const toast = useToast();
-  const [learning, setLearning] = useState(false);
-  const count = steps.filter((s) => s.done).length;
-  const next = steps.findIndex((s) => !s.done);
-  const googleDone = steps.find((s) => s.id === "google")?.done ?? false;
-  const words = ["", "One", "Two", "Three", "Four"];
-
-  async function learn() {
-    setLearning(true);
-    try {
-      const { samples } = await api.learnWritingStyle();
-      toast(`Learned your style from ${samples} sent emails`, "success");
-      onChanged();
-    } catch (err) {
-      toast(errorMessage(err), "error");
-    } finally {
-      setLearning(false);
-    }
-  }
-
-  const content = (id: GuideStepId, done: boolean) => {
-    switch (id) {
-      case "google":
-        return {
-          title: "Connect Google",
-          body: "Gmail and Calendar. It reads on its own; sending and changing things waits for you.",
-          art: (
-            <div className="flex items-center">
-              {["Gmail", "Calendar"].map((n, i) => (
-                <span
-                  key={n}
-                  className="-ml-1.5 rounded-full p-[3px] first:ml-0"
-                  style={{ background: FIELDS[0], zIndex: 2 - i }}
-                >
-                  <Monogram name={n} size={30} round />
-                </span>
-              ))}
-            </div>
-          ),
-          action: done ? (
-            <DoneLine>Google connected</DoneLine>
-          ) : (
-            <InkLink href="/connections">Connect Google</InkLink>
-          ),
-        };
-      case "tool":
-        return {
-          title: "Connect a tool",
-          body: "Notion, Jira, Stripe and dozens more in one click, or any MCP server. The agent works inside them.",
-          art: (
-            <div className="flex items-center">
-              {["GitHub", "Linear", "Notion"].map((n, i) => (
-                <span
-                  key={n}
-                  className="-ml-1.5 rounded-full p-[3px] first:ml-0"
-                  style={{ background: FIELDS[0], zIndex: 3 - i }}
-                >
-                  <Monogram name={n} size={30} round />
-                </span>
-              ))}
-            </div>
-          ),
-          action: done ? (
-            <DoneLine>Connected</DoneLine>
-          ) : (
-            <InkLink href="/connections?add=1">Browse the app directory</InkLink>
-          ),
-        };
-      case "style":
-        return {
-          title: "Learn your writing style",
-          body: "It reads your recent sent mail once and keeps a short description, so drafts sound like you.",
-          art: (
-            <span
-              className="rounded-[10px] bg-[#ffffff] px-3 py-1.5 font-serif text-[18px] italic shadow-[0_6px_16px_-8px_rgb(21_20_15/0.45)]"
-              style={ink}
-            >
-              Cheers, A.
-            </span>
-          ),
-          action: done ? (
-            <DoneLine>Style learned · edit it in Memory</DoneLine>
-          ) : googleDone ? (
-            <InkButton onClick={() => void learn()} busy={learning}>
-              {learning ? "Reading sent mail…" : "Learn it now"}
-            </InkButton>
-          ) : (
-            <span className="text-12" style={{ ...ink, opacity: 0.7 }}>
-              Connect Google first.
-            </span>
-          ),
-        };
-      case "automation":
-        return {
-          title: "Turn on an automation",
-          body: "Pick a ready-made one, like a morning brief or reply drafts, and edit it to taste.",
-          art: (
-            <div
-              className="flex items-center gap-2 rounded-[10px] bg-[#ffffff] py-1.5 pr-3 pl-2.5 shadow-[0_6px_16px_-8px_rgb(21_20_15/0.45)]"
-              style={ink}
-            >
-              <Repeat className="size-3.5 opacity-60" />
-              <span className="font-serif text-[18px] leading-none">8:00</span>
-              <span className="font-mono text-[9px] tracking-[0.1em] uppercase opacity-60">
-                Weekdays
-              </span>
-            </div>
-          ),
-          action: done ? (
-            <DoneLine>An automation is on</DoneLine>
-          ) : (
-            <InkLink href="/automations">Pick a template</InkLink>
-          ),
-        };
-      case "approve":
-        return {
-          title: "Approve your first action",
-          body: "Before it sends, changes or deletes anything, it asks. You approve, edit or deny.",
-          art: (
-            <span className="stamp text-[13px]" style={{ color: "var(--ink)" }}>
-              Approved
-            </span>
-          ),
-          action: done ? (
-            <DoneLine>You've signed one off</DoneLine>
-          ) : waiting > 0 ? (
-            <InkLink href="/inbox">
-              Review {waiting === 1 ? "the request" : `${waiting} requests`}
-            </InkLink>
-          ) : (
-            <InkButton onClick={onWrite} up>
-              Give it a task
-            </InkButton>
-          ),
-        };
-    }
-  };
+  const { model, steps } = setup;
+  const showGoogle = steps.google || (setup.googleAvailable && !connected);
+  const count = Number(Boolean(model)) + Number(connected);
+  const next = !model ? 1 : !connected ? 2 : 3;
 
   return (
-    <section className="mt-10" aria-labelledby="guide-h">
+    <section className="mt-6 md:mt-10" aria-labelledby="guide-h">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div>
-          <p className="eyebrow">
-            Getting started · {count} of {steps.length} done
-          </p>
+          <p className="eyebrow">Getting started · {count} of 3 done</p>
           <h2
             id="guide-h"
             className="mt-2 text-[23px] font-semibold leading-tight tracking-[-0.035em] text-fg"
           >
-            {words[steps.length]} steps to your first approval
+            Your first approval
           </h2>
         </div>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onHide}>
           Hide guide
         </button>
       </div>
-      <ol
-        className={cx(
-          "guide-list grid gap-3",
-          steps.length === 4 ? "sm:grid-cols-2" : "md:grid-cols-3",
-        )}
-      >
-        {steps.map((step, i) => {
-          const c = content(step.id, step.done);
-          return (
-            <GuideStep
-              key={step.id}
-              n={i + 1}
-              field={FIELDS[step.id === "approve" ? 3 : i]!}
-              done={step.done}
-              next={next === i}
-              title={c.title}
-              body={c.body}
-              art={c.art}
-              action={c.action}
-            />
-          );
-        })}
+      <ol className="guide-list grid gap-2 md:grid-cols-3 md:gap-3">
+        <GuideStep
+          n={1}
+          field="var(--lilac)"
+          done={Boolean(model)}
+          next={next === 1}
+          title="Choose a model"
+          body={
+            model
+              ? "Your first available model will handle new tasks. You can change it in Settings."
+              : "Add a provider key and choose a model, or use one configured on your server."
+          }
+          art={
+            <span className="grid size-10 place-items-center rounded-xl bg-white/90 shadow-sm">
+              <Cpu className="size-6 text-[#315de3]" />
+            </span>
+          }
+          action={
+            model ? (
+              <DoneLine>{model.slice(model.indexOf(":") + 1)}</DoneLine>
+            ) : (
+              <InkLink href={MODEL_SETTINGS} newTab={hasDraft}>
+                Set up a model
+              </InkLink>
+            )
+          }
+        />
+        <GuideStep
+          n={2}
+          field="var(--sage)"
+          done={connected}
+          next={next === 2}
+          title={showGoogle ? "Connect Google" : "Connect an app"}
+          body={
+            showGoogle
+              ? "Use Gmail and Calendar to draft replies, find free time and schedule meetings."
+              : "Connect a work account or choose an app from the directory."
+          }
+          art={
+            <div className="flex -space-x-1">
+              {(showGoogle ? ["Gmail", "Calendar"] : ["GitHub", "Linear", "Notion"]).map((name) => (
+                <Monogram key={name} name={name} size={34} round />
+              ))}
+            </div>
+          }
+          action={
+            connected ? (
+              <DoneLine>{steps.google ? "Google connected" : "App connected"}</DoneLine>
+            ) : (
+              <InkLink href="/connections" newTab={hasDraft}>
+                {showGoogle ? "Connect Google" : "Browse apps"}
+              </InkLink>
+            )
+          }
+        />
+        <GuideStep
+          n={3}
+          field="var(--field-amber)"
+          done={false}
+          next={next === 3}
+          title={
+            waiting
+              ? "Review your request"
+              : steps.google
+                ? "Schedule a meeting"
+                : "Review an action"
+          }
+          body={
+            waiting
+              ? "Check the details before you approve, edit or deny the request."
+              : steps.google
+                ? "Start with a 30-minute calendar event for yourself. Edit the prompt before sending."
+                : "Ask for a change in a connected app. You can review the details from your inbox."
+          }
+          art={
+            <span className="stamp text-[13px]" style={ink}>
+              Approved
+            </span>
+          }
+          action={
+            waiting ? (
+              <InkLink href="/inbox">
+                Review {waiting === 1 ? "request" : plural(waiting, "request")}
+              </InkLink>
+            ) : (
+              <button
+                type="button"
+                className={cx(inkPill, "disabled:opacity-45")}
+                disabled={!model || !connected}
+                onClick={onWrite}
+              >
+                {hasDraft ? "Continue draft" : steps.google ? "Try a meeting" : "Write a task"}
+                <ArrowUpRight className="size-4" />
+              </button>
+            )
+          }
+        />
       </ol>
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-13 text-fg-muted">
+        {steps.google && !steps.writingStyle ? (
+          <Link className="hover:text-accent hover:underline" href="/knowledge?tab=memory">
+            Learn your writing style
+          </Link>
+        ) : null}
+        {!steps.automation ? (
+          <Link
+            className="inline-flex items-center gap-1.5 hover:text-accent hover:underline"
+            href="/automations"
+          >
+            <Repeat className="size-4" /> Explore automation templates
+          </Link>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -722,11 +689,12 @@ function GuideStep({
       className={cx(
         "guide-step relative flex flex-col overflow-hidden rounded-[18px] p-5 transition-[opacity,box-shadow] duration-200",
         next && "shadow-[var(--slip-shadow)]",
+        done ? "max-md:py-2 max-md:pr-24" : "max-md:p-4",
       )}
       style={{ background: field, ...ink, ...lightScope }}
       aria-current={next ? "step" : undefined}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="hidden items-start justify-between gap-3 md:flex">
         <span className="text-[30px] font-medium leading-none tracking-tight">{n}</span>
         <span
           className="mt-1 font-mono text-[10.5px] font-medium tracking-[0.14em] uppercase"
@@ -736,21 +704,35 @@ function GuideStep({
           {done ? null : next ? "Up next" : `Step ${n}`}
         </span>
       </div>
-      <div aria-hidden="true" className="my-5 flex h-10 items-center">
+      <div aria-hidden="true" className="my-5 hidden h-10 items-center md:flex">
         {art}
       </div>
-      <h3 className="text-[19px] font-semibold leading-tight tracking-[-0.025em]">
-        {done ? <span className="sr-only">Done: </span> : null}
+      <h3
+        className={cx(
+          "text-[19px] font-semibold leading-tight tracking-[-0.025em]",
+          done && "max-md:sr-only",
+        )}
+      >
+        {done ? (
+          <span className="sr-only">Done: </span>
+        ) : (
+          <span
+            aria-hidden="true"
+            className="mr-2 inline-grid size-6 place-items-center rounded-full bg-white/65 text-13 align-top md:hidden"
+          >
+            {n}
+          </span>
+        )}
         {title}
       </h3>
-      <p className="mt-1.5 flex-1 text-13" style={{ opacity: 0.72 }}>
+      <p className={cx("mt-1.5 flex-1 text-13", done && "max-md:hidden")} style={{ opacity: 0.72 }}>
         {body}
       </p>
-      <div className="mt-5 flex min-h-9 items-center">{action}</div>
+      <div className={cx("flex min-h-9 items-center md:mt-5", !done && "mt-3")}>{action}</div>
       {done ? (
         <span
           aria-hidden="true"
-          className="stamp pointer-events-none absolute top-5 right-4 bg-[color-mix(in_srgb,var(--paper)_35%,transparent)] text-[12px]"
+          className="stamp pointer-events-none absolute top-3.5 right-4 md:top-5 bg-[color-mix(in_srgb,var(--paper)_35%,transparent)] text-[12px]"
           style={{ color: "#18794e", rotate: "6deg" }}
         >
           Done
@@ -774,46 +756,20 @@ function DoneLine({ children }: { children: ReactNode }) {
 const inkPill =
   "group inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-[#131e34] px-4 text-13 font-medium text-white transition-colors duration-150 hover:bg-[#2b36b8]";
 
-function InkLink({ href, children }: { href: string; children: ReactNode }) {
+function InkLink({
+  href,
+  children,
+  newTab,
+}: {
+  href: string;
+  children: ReactNode;
+  newTab?: boolean;
+}) {
   return (
-    <Link href={href} className={inkPill}>
+    <Link href={href} className={inkPill} target={newTab ? "_blank" : undefined}>
       {children}
       <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
     </Link>
-  );
-}
-
-/** `up`: the action happens above (the composer); otherwise it happens right here. */
-function InkButton({
-  onClick,
-  children,
-  up = false,
-  busy = false,
-}: {
-  onClick: () => void;
-  children: ReactNode;
-  up?: boolean;
-  busy?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={busy}
-      className={cx(inkPill, "disabled:opacity-80")}
-    >
-      {children}
-      {busy ? (
-        <LoaderCircle className="anim-spin size-3.5" />
-      ) : (
-        <ArrowRight
-          className={cx(
-            "size-3.5 transition-transform duration-200",
-            up ? "-rotate-90 group-hover:-translate-y-0.5" : "group-hover:translate-x-0.5",
-          )}
-        />
-      )}
-    </button>
   );
 }
 

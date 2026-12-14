@@ -24,6 +24,7 @@ export function Composer({
   onChange,
   onSend,
   sending,
+  sendDisabled = false,
   queue = false,
   placeholder,
   autoFocus,
@@ -38,6 +39,7 @@ export function Composer({
   onChange: (v: string) => void;
   onSend: () => void;
   sending: boolean;
+  sendDisabled?: boolean;
   /** While a run is active the message is queued for its next step. */
   queue?: boolean;
   placeholder: string;
@@ -68,7 +70,8 @@ export function Composer({
   }, [autoFocus]);
 
   const hasFiles = (attach?.ready.length ?? 0) > 0;
-  const canSend = (value.trim().length > 0 || hasFiles) && !sending && !attach?.uploading;
+  const canSend =
+    (value.trim().length > 0 || hasFiles) && !sending && !sendDisabled && !attach?.uploading;
   const note = queue ? "The agent will read this at its next step" : footer;
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {

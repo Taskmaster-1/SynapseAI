@@ -14,6 +14,7 @@ import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { type AppEnv, apiError, body } from "../http";
+import { configuredModel } from "../user-models";
 
 const Decision = z.enum(["allow", "ask", "block"]);
 const Matcher = z.discriminatedUnion("op", [
@@ -303,7 +304,11 @@ async function loadSettings(c: { var: AppEnv["Variables"] }) {
     .where(eq(schema.userSettings.userId, c.var.user.id));
   return {
     instructions: s?.instructions ?? null,
-    models: { chain: s?.models?.chain ?? [], defaultChain: config.SYNAPSE_MODELS },
+    models: {
+      chain: s?.models?.chain ?? [],
+      defaultChain: config.SYNAPSE_MODELS,
+      configured: configuredModel(config, s),
+    },
     budgets: s?.budgets ?? {
       perRunUsd: config.RUN_MAX_COST_USD,
       perDayUsd: config.DAY_MAX_COST_USD,

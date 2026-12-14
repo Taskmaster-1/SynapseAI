@@ -36,6 +36,12 @@ GOOGLE_CLIENT_SECRET=GOCSPX-...
 
 Restart the server. The Connections page now shows **Connect Google**.
 
+## Verify a first task
+
+Use a test account with a private calendar. On Home, open **Set up a model** if prompted. Save a provider key and a model from that provider, or use the server’s configured model. The guide checks configuration locally. The first task exercises the actual provider and may incur usage charges.
+
+Connect the test account under **Connections → Google**. Return to Home and choose **Try a meeting**. Adjust the title and time, then start the task. Before approving, check the proposed date, time zone and empty guest list. Deny unexpected changes. If you approve, wait for the undo window to close and check the receipt and the single event in the test calendar. Remove the event when finished.
+
 ## What the agent can do
 
 | Tool | Effect | Default |

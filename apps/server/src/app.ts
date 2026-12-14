@@ -53,8 +53,8 @@ export function createApp(services: Services) {
       auth: {
         emailPassword: true,
         signup: config.ALLOW_SIGNUP,
-        github: Boolean(config.GITHUB_CLIENT_ID),
-        google: Boolean(config.GOOGLE_CLIENT_ID),
+        github: Boolean(config.GITHUB_CLIENT_ID && config.GITHUB_CLIENT_SECRET),
+        google: Boolean(config.google),
       },
       integrations: {
         google: Boolean(config.google),

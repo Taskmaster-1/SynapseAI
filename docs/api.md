@@ -189,7 +189,7 @@ other notes.
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/api/onboarding` | | `{ googleAvailable, steps: { google, writingStyle, automation, approved } }` — the Home checklist, from real state |
+| GET | `/api/onboarding` | | `{ googleAvailable, hasIntegration, model: string \| null, steps: { google, writingStyle, automation, approved } }` — Home combines active built-in integrations with MCP connections. The model is the first entry in the effective chain with a configured provider. This check makes no provider request. |
 
 ## Documents (knowledge base)
 
@@ -208,8 +208,8 @@ other notes.
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/api/settings` | | `{ instructions: string \| null, models: { chain: string[] }, budgets: { perRunUsd, perDayUsd }, providerKeys: Record<"anthropic"\|"openai"\|"google"\|"gateway", boolean>, undoSeconds: number, emailAlerts: boolean, remindMinutes: number, expireHours: number, timezone: string \| null }` — keys are write-only; `undoSeconds` (0–60, default 10, 0 is off) is the undo window for sends and deletes; `emailAlerts` (default false) emails the account address about new approvals when SMTP is configured; `remindMinutes` (0–1440, default 30, 0 is off) sends one reminder about an undecided approval; `expireHours` (0–336, default 24, 0 is never) denies it as expired; `timezone` (IANA name or null) is used for scheduled reminders and tasks |
-| PUT | `/api/settings` | partial of the above; `providerKeys` values are strings to set, `null` to clear | same as GET |
+| GET | `/api/settings` | | `{ instructions: string \| null, models: { chain: string[], defaultChain: string[], configured: string \| null }, budgets: { perRunUsd, perDayUsd }, providerKeys: Record<"anthropic"\|"openai"\|"google"\|"gateway", boolean>, undoSeconds: number, emailAlerts: boolean, remindMinutes: number, expireHours: number, timezone: string \| null }` — keys are write-only; `undoSeconds` (0–60, default 10, 0 is off) is the undo window for sends and deletes; `emailAlerts` (default false) emails the account address about new approvals when SMTP is configured; `remindMinutes` (0–1440, default 30, 0 is off) sends one reminder about an undecided approval; `expireHours` (0–336, default 24, 0 is never) denies it as expired; `timezone` (IANA name or null) is used for scheduled reminders and tasks |
+| PUT | `/api/settings` | Partial settings. Only `chain` is writable under `models`. Set a key with a string in `providerKeys` or clear it with `null`. | same as GET |
 | GET | `/api/usage?days=30` | | `{ days: { date, costUsd, runs, inputTokens, outputTokens }[] }` |
 | GET | `/api/models` | | `{ models: ModelEntry[], updatedAt: string \| null }` |
 

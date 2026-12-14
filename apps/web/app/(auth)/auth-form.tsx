@@ -174,13 +174,13 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
               <Field
                 label="Password"
                 htmlFor="password"
-                hint={mode === "sign-up" ? "At least 8 characters." : undefined}
+                hint={mode === "sign-up" ? "At least 10 characters." : undefined}
               >
                 <input
                   id="password"
                   type="password"
                   required
-                  minLength={mode === "sign-up" ? 8 : undefined}
+                  minLength={mode === "sign-up" ? 10 : undefined}
                   className="input h-11"
                   autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
                   value={password}
