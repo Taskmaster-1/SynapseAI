@@ -40,12 +40,12 @@ bun run dev
 
 - **Try the landing page** at [localhost:3000/welcome](http://localhost:3000/welcome). Switch between Gmail, Calendar and Slack, edit a sample, then approve and replay it. The demo runs in your browser and sends nothing.
 - **Explore the workspace** by [signing in](http://localhost:3000/sign-in) with `demo@synapse.local` and `synapse-demo-password` after seeding. Open **Inbox** to inspect a pending email or **Activity** to see a completed run.
-- **Run your own tasks** with a [new account](http://localhost:3000/sign-up). Add a provider key under **Settings → Models & keys** and connect your tools under **Connections**.
+- **Run your own tasks** with a [new account](http://localhost:3000/sign-up). The Home guide helps you choose a model and connect an app. With [Google configured](docs/google.md), **Try a meeting** fills in an editable request for a 30-minute event with no guests. Check the time and guest list before approving.
 
 The web app runs on port 3000 and proxies the API on port 8787. The local database uses [PGlite](https://pglite.dev) in `apps/server/.data/`. Stop the server before seeding an existing installation.
 
 > [!TIP]
-> Local development works without an `.env` file. If you copy the template, remove empty entries for `DATABASE_URL` and `SYNAPSE_SECRET` to use the local defaults.
+> For local development you can skip `.env` or copy `.env.example` to `.env`. Blank database and secret fields use the embedded database and a locally generated secret. Production requires an explicit `SYNAPSE_SECRET`.
 
 <details>
 <summary><strong>Self-host with Docker Compose and Postgres</strong></summary>
@@ -219,7 +219,11 @@ Each scenario runs `k` times. **pass^k** counts only scenarios that pass every a
 bun test            # unit + integration (PGlite, in-process MCP server)
 bun run typecheck
 bun run lint        # Biome
+bunx playwright install chromium  # once, for browser tests
+bun run test:e2e    # desktop and phone layouts
 ```
+
+The browser tests run the web app on port 3117 and an isolated API and worker on port 8799. They use an in-memory database, a simulated Google account and a local model fixture. They check that an approval survives a refresh, the calendar stays unchanged until approval and the receipt matches the completed task.
 
 See the [contributing guide](CONTRIBUTING.md). The v1 FastAPI app is available in the Git history before the v2 rewrite.
 
