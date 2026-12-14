@@ -19,16 +19,16 @@ const csv = z.string().transform((s) =>
 );
 
 /** An empty value (`KEY=` in a .env file) counts as unset. */
-const optional = <T extends z.ZodType>(schema: T) =>
-  z.preprocess((v) => (v === "" ? undefined : v), schema.optional());
+const blankAsUnset = (v: unknown) => (v === "" ? undefined : v);
+const optional = <T extends z.ZodType>(schema: T) => z.preprocess(blankAsUnset, schema.optional());
 
 const Env = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().default(8787),
   /** postgres://… or pglite://<dir> (embedded, single process). */
-  DATABASE_URL: z.string().default("pglite://.data/pglite"),
+  DATABASE_URL: z.preprocess(blankAsUnset, z.string().default("pglite://.data/pglite")),
   /** Encrypts tokens and keys at rest and signs sessions. ≥ 32 chars. */
-  SYNAPSE_SECRET: z.string().min(32).optional(),
+  SYNAPSE_SECRET: optional(z.string().min(32)),
   /** Public URL users open (the web app; it proxies /api to this server). */
   PUBLIC_URL: z.string().url().default("http://localhost:3000"),
   ROLE: z.enum(["all", "api", "worker"]).default("all"),
@@ -39,43 +39,43 @@ const Env = z.object({
     .transform((v) => v === "true"),
 
   /** Fallback chain. Defaults to Claude, direct or through the gateway (see `defaultModels`). */
-  SYNAPSE_MODELS: csv.optional(),
-  SYNAPSE_SUMMARY_MODEL: z.string().optional(),
-  ANTHROPIC_API_KEY: z.string().optional(),
+  SYNAPSE_MODELS: optional(csv),
+  SYNAPSE_SUMMARY_MODEL: optional(z.string()),
+  ANTHROPIC_API_KEY: optional(z.string()),
   /** Vercel AI Gateway: one key for many providers, models as "gateway:anthropic/claude-sonnet-5.5". */
-  AI_GATEWAY_API_KEY: z.string().optional(),
-  OPENAI_API_KEY: z.string().optional(),
-  GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
-  OPENAI_COMPATIBLE_BASE_URL: z.string().url().optional(),
-  OPENAI_COMPATIBLE_API_KEY: z.string().optional(),
+  AI_GATEWAY_API_KEY: optional(z.string()),
+  OPENAI_API_KEY: optional(z.string()),
+  GOOGLE_GENERATIVE_AI_API_KEY: optional(z.string()),
+  OPENAI_COMPATIBLE_BASE_URL: optional(z.string().url()),
+  OPENAI_COMPATIBLE_API_KEY: optional(z.string()),
   /** Sync model list prices daily from the gateway's public catalog (no key is sent). */
   SYNAPSE_PRICE_SYNC: z
     .enum(["true", "false"])
     .default("true")
     .transform((v) => v === "true"),
 
-  WEB_SEARCH_PROVIDER: z.enum(["tavily", "brave", "exa"]).optional(),
-  WEB_SEARCH_API_KEY: z.string().optional(),
+  WEB_SEARCH_PROVIDER: optional(z.enum(["tavily", "brave", "exa"])),
+  WEB_SEARCH_API_KEY: optional(z.string()),
   /** "openai:text-embedding-3-small" or "google:gemini-embedding-001"; unset = keyword search only. */
-  EMBEDDING_MODEL: z.string().optional(),
+  EMBEDDING_MODEL: optional(z.string()),
 
   RUN_MAX_STEPS: z.coerce.number().int().default(25),
   RUN_MAX_COST_USD: z.coerce.number().default(2),
   DAY_MAX_COST_USD: z.coerce.number().default(20),
 
   /** One GitHub OAuth app can serve both sign-in and the GitHub tools (docs/github.md). */
-  GITHUB_CLIENT_ID: z.string().optional(),
-  GITHUB_CLIENT_SECRET: z.string().optional(),
+  GITHUB_CLIENT_ID: optional(z.string()),
+  GITHUB_CLIENT_SECRET: optional(z.string()),
   /** A separate OAuth app for the GitHub tools; overrides the sign-in app for them. */
   GITHUB_TOOLS_CLIENT_ID: optional(z.string()),
   GITHUB_TOOLS_CLIENT_SECRET: optional(z.string()),
   /** One Google OAuth app serves both "Sign in with Google" and the Gmail/Calendar integration. */
-  GOOGLE_CLIENT_ID: z.string().optional(),
-  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_CLIENT_ID: optional(z.string()),
+  GOOGLE_CLIENT_SECRET: optional(z.string()),
   /** Slack app for approving from Slack (docs/slack.md). All three are needed. */
-  SLACK_CLIENT_ID: z.string().optional(),
-  SLACK_CLIENT_SECRET: z.string().optional(),
-  SLACK_SIGNING_SECRET: z.string().optional(),
+  SLACK_CLIENT_ID: optional(z.string()),
+  SLACK_CLIENT_SECRET: optional(z.string()),
+  SLACK_SIGNING_SECRET: optional(z.string()),
   /** Linear OAuth app for the built-in Linear tools (docs/linear.md). Both are needed. */
   LINEAR_CLIENT_ID: optional(z.string()),
   LINEAR_CLIENT_SECRET: optional(z.string()),

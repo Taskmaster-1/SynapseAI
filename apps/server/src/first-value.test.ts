@@ -275,6 +275,40 @@ test("templates say what's missing, and a Google one can be created once connect
   expect(created.json.automation.trigger).toEqual(t.trigger);
 });
 
+test("sign-up offers only fully configured social providers", async () => {
+  const config = loadConfig({
+    NODE_ENV: "test",
+    SYNAPSE_SECRET: "t".repeat(40),
+    GOOGLE_CLIENT_ID: "missing-secret",
+    GITHUB_CLIENT_ID: "missing-secret",
+  });
+  const partial = createApp({ ...services, config });
+  const disabled = await partial.request("/api/config");
+  expect(await disabled.json()).toMatchObject({ auth: { google: false, github: false } });
+  const enabled = await app.request("/api/config");
+  expect(await enabled.json()).toMatchObject({ auth: { google: true, github: false } });
+});
+
+test("model setup follows the user's selected chain, including fallbacks", async () => {
+  const me = await signUp("setup@example.com");
+  const other = await signUp("separate@example.com");
+  const save = async (json: unknown) => {
+    const r = await me("/api/settings", { method: "PUT", json });
+    expect(r.status).toBe(200);
+    return r.json.models.configured;
+  };
+  const key = "only-a-test-key";
+  expect(await save({ providerKeys: { openai: key } })).toBeNull();
+  const chain = ["anthropic:unavailable", "openai:gpt-5"];
+  expect(await save({ models: { chain } })).toBe("openai:gpt-5");
+  const state = (await me("/api/onboarding")).json;
+  expect(state.model).toBe("openai:gpt-5");
+  expect(JSON.stringify(state)).not.toContain(key);
+  expect((await other("/api/onboarding")).json.model).toBeNull();
+  expect(await save({ providerKeys: { openai: null } })).toBeNull();
+  expect((await me("/api/onboarding")).json.model).toBeNull();
+});
+
 test("onboarding reflects real state", async () => {
   const anon = await app.request("/api/onboarding");
   expect(anon.status).toBe(401);
@@ -283,6 +317,8 @@ test("onboarding reflects real state", async () => {
   const fresh = await me("/api/onboarding");
   expect(fresh.json).toEqual({
     googleAvailable: true,
+    model: null,
+    hasIntegration: false,
     steps: { google: false, writingStyle: false, automation: false, approved: false },
   });
 
@@ -296,6 +332,7 @@ test("onboarding reflects real state", async () => {
     json: { name: "Brief", prompt: "Brief me.", schedule: "0 8 * * 1-5", enabled: false },
   });
   let state = await me("/api/onboarding");
+  expect(state.json.hasIntegration).toBe(true);
   expect(state.json.steps).toEqual({
     google: true,
     writingStyle: true,

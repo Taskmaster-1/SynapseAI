@@ -115,7 +115,7 @@ const EFFECT_LABEL: Record<Effect, string> = {
 export const EFFECT_EXPLAINER: Record<Effect, string> = {
   read: "Looks things up. Never changes anything.",
   write: "Creates or changes things inside your tools.",
-  send: "Reaches other people: email, messages, comments.",
+  send: "Can reach other people through email, invitations, messages or comments.",
   destructive: "Deletes or overwrites. Hard to undo.",
 };
 

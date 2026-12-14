@@ -17,6 +17,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/toast";
@@ -416,6 +417,7 @@ function Models({ settings, save, known }: { settings: Settings; save: SaveFn; k
       ).map(modelFromRef),
     [catalog.data, settings.models.defaultChain, known],
   );
+  const availableCount = catalog.data?.models.filter((m) => m.available).length;
   const byRef = useMemo(() => new Map(models.map((m) => [m.ref, m])), [models]);
   const dirty = JSON.stringify(chain) !== JSON.stringify(settings.models.chain);
   const full = chain.length >= MAX_CHAIN;
@@ -434,6 +436,28 @@ function Models({ settings, save, known }: { settings: Settings; save: SaveFn; k
 
   return (
     <div className="space-y-10">
+      <div
+        role="status"
+        className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-sunken/60 p-4 text-13"
+      >
+        <Cpu className="size-5 text-accent" />
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-fg">
+            {settings.models.configured ? "Model configured" : "Set up a model to run tasks"}
+          </p>
+          <p className="mt-1 text-fg-muted wrap-anywhere">
+            {settings.models.configured ??
+              (availableCount
+                ? "Choose a model with an available key, then save the model order."
+                : "Add a provider key below and choose a matching model, or enter a model from your server.")}
+          </p>
+        </div>
+        {settings.models.configured && !dirty ? (
+          <Link href="/" className="btn btn-sm">
+            Back to Home
+          </Link>
+        ) : null}
+      </div>
       <section>
         <h3 className="text-[18px] font-semibold tracking-tight leading-tight text-fg">
           Model order
@@ -543,7 +567,7 @@ function Models({ settings, save, known }: { settings: Settings; save: SaveFn; k
               : catalog.error
                 ? "Couldn't load the model list; showing a few suggestions."
                 : catalog.data
-                  ? `${catalog.data.models.length} models from every provider you can use.`
+                  ? `${availableCount} of ${catalog.data.models.length} listed models configured.`
                   : null}
           </span>
         </div>
