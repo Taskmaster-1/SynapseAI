@@ -13,6 +13,7 @@ import { schema } from "@synapse/db";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AppEnv } from "../http";
+import { providerConfigured } from "../user-models";
 
 export interface ModelEntry {
   ref: string;
@@ -37,13 +38,6 @@ export const models = new Hono<AppEnv>().get("/", async (c) => {
     .select({ providerKeys: schema.userSettings.providerKeys })
     .from(schema.userSettings)
     .where(eq(schema.userSettings.userId, c.var.user.id));
-  const keys = config.serverKeys;
-  const userKeys = settings?.providerKeys ?? {};
-  const available = (provider: ProviderName) =>
-    provider === "openai-compatible"
-      ? Boolean(keys.openaiCompatible)
-      : Boolean(keys[provider] || userKeys[provider]);
-
   const out = new Map<string, ModelEntry>();
   const add = (ref: string, model?: CatalogModel) => {
     if (out.has(ref) || ref.includes("batch")) return;
@@ -62,7 +56,7 @@ export const models = new Hono<AppEnv>().get("/", async (c) => {
         m?.creator ?? (spec.provider === "gateway" ? spec.modelId.split("/")[0]! : spec.provider),
       contextWindow: m?.contextWindow ?? null,
       price: priceFor(ref) ?? null,
-      available: available(spec.provider),
+      available: providerConfigured(config, settings, spec.provider),
       tags: m?.tags ?? [],
       released: m?.released ?? null,
     });

@@ -1,9 +1,49 @@
 import { describe, expect, test } from "bun:test";
+import { parseEnv } from "node:util";
 import { loadConfig } from "./config";
+import { configuredModel } from "./user-models";
 
 const base = { NODE_ENV: "test", SYNAPSE_SECRET: "x".repeat(32) };
 
 describe("config", () => {
+  test("a copied .env.example starts with local defaults and no providers", async () => {
+    const template = parseEnv(
+      await Bun.file(new URL("../../../.env.example", import.meta.url)).text(),
+    );
+    const config = loadConfig({ ...template, ...base });
+    expect(config.DATABASE_URL).toBe("pglite://.data/pglite");
+    expect(config.secret).toBe(base.SYNAPSE_SECRET);
+    expect(config.serverKeys).toEqual({});
+    expect(config.google).toBeNull();
+    expect(config.webSearch).toBeNull();
+    expect(config.embedding).toBeNull();
+    expect(config.SYNAPSE_MODELS).toEqual(loadConfig(base).SYNAPSE_MODELS);
+  });
+
+  test("empty placeholders do not mask invalid configuration or weaken production", () => {
+    expect(() => loadConfig({ NODE_ENV: "production", SYNAPSE_SECRET: "" })).toThrow(
+      "SYNAPSE_SECRET is required",
+    );
+    expect(() => loadConfig({ ...base, SYNAPSE_SECRET: "too short" })).toThrow();
+    expect(() => loadConfig({ ...base, OPENAI_COMPATIBLE_BASE_URL: "invalid" })).toThrow();
+    expect(() => loadConfig({ ...base, WEB_SEARCH_PROVIDER: "invalid" })).toThrow();
+    expect(
+      loadConfig({ ...base, SYNAPSE_MODELS: "", SYNAPSE_SUMMARY_MODEL: "" }).SYNAPSE_MODELS,
+    ).toEqual(loadConfig(base).SYNAPSE_MODELS);
+  });
+
+  test("a configured server endpoint can run without a personal key", () => {
+    const local = loadConfig({
+      ...base,
+      OPENAI_COMPATIBLE_BASE_URL: "http://127.0.0.1:9876/v1",
+      SYNAPSE_MODELS: "openai-compatible:local",
+    });
+    expect(configuredModel(local, undefined)).toBe("openai-compatible:local");
+    expect(
+      configuredModel(local, { models: { chain: ["openai:gpt-5"] }, providerKeys: null }),
+    ).toBeNull();
+  });
+
   test("defaults to Claude direct", () => {
     const c = loadConfig({ ...base, ANTHROPIC_API_KEY: "a" });
     expect(c.SYNAPSE_MODELS).toEqual(["anthropic:claude-opus-5-5", "anthropic:claude-sonnet-5-5"]);
